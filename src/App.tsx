@@ -42,7 +42,11 @@ import {
   Volume2,
   VolumeX,
   Sparkles,
-  Send
+  Send,
+  ImagePlus,
+  ZoomIn,
+  LayoutGrid,
+  Edit3
 } from "lucide-react";
 
 const OFFICIAL_LOGO = "/assets/aistudio/a_clean_modern_glossy_corporate_logo_branding_im_0bb95c00.png";
@@ -154,7 +158,7 @@ export default function App() {
   // Check if current path matches Owner's custom hidden admin route
   useEffect(() => {
     const slug = pathname.replace(/^\/+|\/+$/g, "").split("/")[0].toLowerCase();
-    if (!slug || ["services", "projects", "quote", "contact", "rashid", "owner", "card", "q", "p", "s"].includes(slug)) {
+    if (!slug || ["services", "catalog", "projects", "quote", "contact", "rashid", "owner", "card", "q", "p", "s"].includes(slug)) {
       setIsCustomAdminRoute(false);
       return;
     }
@@ -296,8 +300,17 @@ function PublicBusinessSite({
   const [sceneIdx, setSceneIdx] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [progress, setProgress] = useState(0);
+  const [catalogCategory, setCatalogCategory] = useState<string>("All");
+  const [lightboxItem, setLightboxItem] = useState<any>(null);
+  const [lightboxZoomed, setLightboxZoomed] = useState(false);
+  const [calcPdfData, setCalcPdfData] = useState<any>(null);
+  const [calcPreset, setCalcPreset] = useState<{ workType?: string; materialRate?: number } | null>(null);
   const bgWatermarkRef = useRef<HTMLDivElement | null>(null);
   const heroWatermarkRef = useRef<HTMLDivElement | null>(null);
+
+  const siteContent = publicData.siteContent || {};
+  const activeScenes = (siteContent.reelScenes && siteContent.reelScenes.length > 0 ? siteContent.reelScenes : REEL_SCENES) as typeof REEL_SCENES;
+  const catalogItems = (publicData.catalog || []) as Array<any>;
 
   useEffect(() => {
     const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
@@ -382,17 +395,17 @@ function PublicBusinessSite({
     const timer = setInterval(() => {
       setProgress(prev => {
         if (prev >= 100) {
-          setSceneIdx(s => (s + 1) % REEL_SCENES.length);
+          setSceneIdx(s => (s + 1) % activeScenes.length);
           return 0;
         }
         return prev + (stepMs / durationMs) * 100;
       });
     }, stepMs);
     return () => clearInterval(timer);
-  }, [isPlaying]);
+  }, [isPlaying, activeScenes.length]);
 
   const handleSceneSelect = (idx: number) => {
-    setSceneIdx(idx);
+    setSceneIdx(idx % activeScenes.length);
     setProgress(0);
   };
 
@@ -472,6 +485,8 @@ function PublicBusinessSite({
   const activeSection =
     pathname === "/services"
       ? "services"
+      : pathname === "/catalog"
+      ? "catalog"
       : pathname === "/projects"
       ? "projects"
       : pathname === "/quote"
@@ -526,8 +541,8 @@ function PublicBusinessSite({
       </div>
 
       {/* 3-Zone Top Navigation Bar (Multi-layered Navy + Wine trim, Zero Admin Links) */}
-      <header className="sticky top-0 z-40 bg-[#0A1324]/92 backdrop-blur-md border-b border-[#D9B66F]/25 shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-8">
+      <header className="no-print sticky top-0 z-40 bg-[#0A1324]/92 backdrop-blur-md border-b border-[#D9B66F]/25 shadow-lg">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-6">
           <button
             onClick={() => navigate("/")}
             className="flex items-center gap-3 text-left shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9B66F] rounded-lg"
@@ -542,10 +557,11 @@ function PublicBusinessSite({
             </span>
           </button>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-200">
+          <nav className="hidden md:flex items-center gap-5 text-sm font-medium text-slate-200">
             {[
               { path: "/", bn: "হোম", en: "Home" },
-              { path: "/services", bn: "সেবাসমূহ", en: "Services" },
+              { path: "/catalog", bn: "ডিজাইন ক্যাটালগ", en: "Catalog" },
+              { path: "/services", bn: "সেবা ও ক্যালকুলেটর", en: "Services" },
               { path: "/projects", bn: "প্রজেক্ট গ্যালারি", en: "Projects" },
               { path: "/rashid", bn: "মালিকের প্রোফাইল", en: "Owner Card" },
               { path: "/contact", bn: "যোগাযোগ", en: "Contact" }
@@ -569,7 +585,7 @@ function PublicBusinessSite({
               onClick={() => navigate("/quote")}
               className="px-4 py-2 bg-[#C49336] hover:bg-[#D9B66F] text-[#090E1A] text-xs md:text-sm font-bold rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-md"
             >
-              {lang === "bn" ? "কোোটেশন নিন" : "Request Quote"}
+              {lang === "bn" ? "কোটেশন নিন" : "Request Quote"}
             </button>
           </div>
         </div>
@@ -578,10 +594,11 @@ function PublicBusinessSite({
         <div className="md:hidden flex items-center justify-between px-4 py-2 border-t border-white/10 overflow-x-auto gap-4 text-xs font-medium text-slate-300">
           {[
             { path: "/", bn: "হোম", en: "Home" },
-            { path: "/services", bn: "সেবা", en: "Services" },
+            { path: "/catalog", bn: "ক্যাটালগ", en: "Catalog" },
+            { path: "/services", bn: "ক্যালকুলেটর", en: "Services" },
             { path: "/projects", bn: "প্রজেক্ট", en: "Projects" },
             { path: "/rashid", bn: "মালিকের প্রোফাইল", en: "Owner" },
-            { path: "/quote", bn: "কোোটেশন", en: "Quote" },
+            { path: "/quote", bn: "কোটেশন", en: "Quote" },
             { path: "/contact", bn: "যোগাযোগ", en: "Contact" }
           ].map(link => (
             <button
@@ -597,7 +614,7 @@ function PublicBusinessSite({
         </div>
       </header>
 
-      <main className="flex-1 relative z-10">
+      <main className={`flex-1 relative z-10 ${calcPdfData ? "no-print" : ""}`}>
         {/* OWNER DIGITAL PROFILE & QR SCANNER PAGE (/rashid, /owner, /card) */}
         {activeSection === "owner-profile" && (
           <section className="max-w-4xl mx-auto px-4 py-12 md:py-16">
@@ -820,20 +837,19 @@ function PublicBusinessSite({
               <div className="max-w-7xl mx-auto px-4 md:px-6 pt-8 pb-12 space-y-8">
                 {/* 1. Primary Video Cover Player (First Thing on Entry) */}
                 <div className="relative w-full h-[430px] sm:h-[490px] lg:h-[560px] rounded-2xl overflow-hidden border border-[#D9B66F]/45 shadow-[0_25px_70px_rgba(0,0,0,0.65)] bg-[#070B14]">
-                  {REEL_SCENES.map((scene, idx) => (
+                  {activeScenes.map((scene, idx) => (
                     <div
-                      key={scene.src}
+                      key={`${scene.src}-${idx}`}
                       className={`absolute inset-0 transition-opacity duration-1000 ${
-                        idx === sceneIdx ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
+                        idx === sceneIdx % activeScenes.length ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
                       }`}
                     >
                       <img
                         src={scene.src}
                         alt={lang === "bn" ? scene.titleBn : scene.titleEn}
                         referrerPolicy="no-referrer"
-                        className={`w-full h-full object-cover ${isPlaying && idx === sceneIdx ? "animate-ken-burns-video" : ""}`}
+                        className={`w-full h-full object-cover ${isPlaying && idx === sceneIdx % activeScenes.length ? "animate-ken-burns-video" : ""}`}
                       />
-                      {/* Multi-layered Navy + Wine + Dark Scrim for High-Contrast Luxury Readability */}
                       <div
                         className="absolute inset-0"
                         style={{
@@ -875,14 +891,14 @@ function PublicBusinessSite({
                         className="w-9 h-9 object-contain rounded-md border border-[#C49336]/60 bg-[#140A12]"
                       />
                       <div className="leading-tight">
-                        <div className="text-xs font-bold text-white">রশিদ টাইলস অ্যান্ড ফ্লোরিং সলিউশনস</div>
+                        <div className="text-xs font-bold text-white">{siteContent.heroTitleBn || "রশিদ টাইলস অ্যান্ড ফ্লোরিং সলিউশনস"}</div>
                         <div className="text-[11px] text-[#D9B66F]">বাংলাদেশি সাইট ওয়ার্ক ভিডিও শোকেস</div>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2">
                       <button
-                        onClick={() => handleSceneSelect((sceneIdx - 1 + REEL_SCENES.length) % REEL_SCENES.length)}
+                        onClick={() => handleSceneSelect((sceneIdx - 1 + activeScenes.length) % activeScenes.length)}
                         aria-label="Previous scene"
                         className="w-9 h-9 rounded-lg bg-[#091120]/80 hover:bg-[#102B4E] text-[#F5F0E9] border border-white/15 flex items-center justify-center transition-colors"
                       >
@@ -897,7 +913,7 @@ function PublicBusinessSite({
                         <span className="hidden sm:inline">{isPlaying ? "বিরতি" : "চালান"}</span>
                       </button>
                       <button
-                        onClick={() => handleSceneSelect((sceneIdx + 1) % REEL_SCENES.length)}
+                        onClick={() => handleSceneSelect((sceneIdx + 1) % activeScenes.length)}
                         aria-label="Next scene"
                         className="w-9 h-9 rounded-lg bg-[#091120]/80 hover:bg-[#102B4E] text-[#F5F0E9] border border-white/15 flex items-center justify-center transition-colors"
                       >
@@ -910,30 +926,39 @@ function PublicBusinessSite({
                   <div className="absolute inset-x-4 md:inset-x-8 bottom-24 md:bottom-24 z-30 grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
                     <div className="lg:col-span-8 space-y-3">
                       <div className="text-xs font-semibold text-[#D9B66F]">
-                        {lang === "bn" ? "অম্বিকাপুর, ফরিদপুর · ডিজাইন • নির্মাণ • স্থায়িত্ব" : "Ambikapur, Faridpur · Design • Build • Durability"}
+                        {lang === "bn" ? (siteContent.heroTaglineBn || "অম্বিকাপুর, ফরিদপুর · ডিজাইন • নির্মাণ • স্থায়িত্ব") : "Ambikapur, Faridpur · Design • Build • Durability"}
                       </div>
                       <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight text-balance">
                         {lang === "bn"
-                          ? "রশিদ টাইলস অ্যান্ড ফ্লোরিং সলিউশনস"
-                          : "Rashid Tiles & Flooring Solutions"}
+                          ? (siteContent.heroTitleBn || "রশিদ টাইলস অ্যান্ড ফ্লোরিং সলিউশনস")
+                          : (siteContent.heroTitleEn || "Rashid Tiles & Flooring Solutions")}
                       </h1>
                       <p className="text-xs sm:text-sm md:text-base text-slate-200 max-w-2xl leading-relaxed">
-                        {lang === "bn" ? REEL_SCENES[sceneIdx].captionBn : REEL_SCENES[sceneIdx].titleEn}
+                        {lang === "bn"
+                          ? activeScenes[sceneIdx % activeScenes.length]?.captionBn
+                          : activeScenes[sceneIdx % activeScenes.length]?.titleEn}
                       </p>
                       <div className="flex flex-wrap items-center gap-3 pt-1">
                         <button
-                          onClick={() => navigate("/quote")}
+                          onClick={() => navigate("/catalog")}
                           className="px-5 py-2.5 bg-[#C49336] hover:bg-[#D9B66F] text-[#090E1A] font-bold text-xs md:text-sm rounded-lg transition-colors inline-flex items-center gap-1.5 shadow-xl"
                         >
-                          <span>{lang === "bn" ? "প্রজেক্ট কোোটেশন নিন" : "Request Project Quote"}</span>
+                          <LayoutGrid className="w-4 h-4" />
+                          <span>{lang === "bn" ? "ডিজাইন ক্যাটালগ দেখুন" : "Browse Design Catalog"}</span>
+                        </button>
+                        <button
+                          onClick={() => navigate("/quote")}
+                          className="px-4 py-2.5 bg-[#102B4E]/90 hover:bg-[#183D6E] text-[#F5F0E9] font-semibold text-xs md:text-sm rounded-lg border border-[#D9B66F]/40 transition-colors inline-flex items-center gap-1.5"
+                        >
+                          <span>{lang === "bn" ? "কোটেশন নিন" : "Request Quote"}</span>
                           <ChevronRight className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => navigate("/rashid")}
-                          className="px-4 py-2.5 bg-[#102B4E]/90 hover:bg-[#183D6E] text-[#F5F0E9] font-semibold text-xs md:text-sm rounded-lg border border-[#D9B66F]/40 transition-colors inline-flex items-center gap-1.5"
+                          className="px-4 py-2.5 bg-[#091120]/85 hover:bg-[#102B4E] text-[#F5F0E9] font-semibold text-xs md:text-sm rounded-lg border border-white/15 transition-colors inline-flex items-center gap-1.5"
                         >
                           <QrCode className="w-4 h-4 text-[#D9B66F]" />
-                          <span>{lang === "bn" ? "মালিকের প্রোফাইল ও QR" : "Owner Card & QR"}</span>
+                          <span>{lang === "bn" ? "মালিকের কার্ড" : "Owner QR"}</span>
                         </button>
                         <button
                           onClick={() => setLang(lang === "bn" ? "en" : "bn")}
@@ -959,7 +984,7 @@ function PublicBusinessSite({
 
                   {/* Bottom Interactive Scene Timeline Strip */}
                   <div className="absolute inset-x-4 md:inset-x-8 bottom-4 z-30 grid grid-cols-5 gap-2">
-                    {REEL_SCENES.map((sc, idx) => (
+                    {activeScenes.slice(0, 5).map((sc, idx) => (
                       <button
                         key={idx}
                         onClick={() => handleSceneSelect(idx)}
@@ -969,13 +994,13 @@ function PublicBusinessSite({
                           <div
                             className="h-full bg-[#D9B66F] transition-all duration-100"
                             style={{
-                              width: idx < sceneIdx ? "100%" : idx === sceneIdx ? `${progress}%` : "0%"
+                              width: idx < sceneIdx % activeScenes.length ? "100%" : idx === sceneIdx % activeScenes.length ? `${progress}%` : "0%"
                             }}
                           />
                         </div>
                         <span
                           className={`block text-[10px] md:text-[11px] truncate ${
-                            idx === sceneIdx ? "text-[#D9B66F] font-bold" : "text-slate-300 group-hover:text-white"
+                            idx === sceneIdx % activeScenes.length ? "text-[#D9B66F] font-bold" : "text-slate-300 group-hover:text-white"
                           }`}
                         >
                           {sc.titleBn}
@@ -987,12 +1012,12 @@ function PublicBusinessSite({
 
                 {/* 2. Cover Strip: Bangladeshi Floor Tile Work Thumbnails directly under Cover */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
-                  {REEL_SCENES.map((sc, idx) => (
+                  {activeScenes.slice(0, 5).map((sc, idx) => (
                     <button
-                      key={sc.src}
+                      key={`${sc.src}-${idx}`}
                       onClick={() => handleSceneSelect(idx)}
                       className={`group text-left rounded-xl overflow-hidden border transition-all ${
-                        idx === sceneIdx
+                        idx === sceneIdx % activeScenes.length
                           ? "border-[#D9B66F] ring-1 ring-[#D9B66F]/60 bg-[#102B4E]/50"
                           : "border-white/10 hover:border-[#D9B66F]/40 bg-[#0D1729]/70"
                       }`}
@@ -1036,6 +1061,81 @@ function PublicBusinessSite({
               </div>
             </section>
 
+            {/* FEATURED DESIGN CATALOG PREVIEW ON HOME */}
+            {catalogItems.length > 0 && (
+              <section className="py-14 border-b border-white/10 bg-[#091120]/70">
+                <div className="max-w-7xl mx-auto px-4 md:px-6 space-y-8">
+                  <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div>
+                      <span className="text-xs font-semibold text-[#D9B66F]">
+                        {lang === "bn" ? "বাংলাদেশি আবহাওয়া ও আধুনিক ভবনের উপযোগী" : "Curated for Bangladeshi Homes & Multi-Storeys"}
+                      </span>
+                      <h2 className="text-2xl md:text-3xl font-bold text-[#F5F0E9] mt-1">
+                        {lang === "bn" ? "হাই-রেজোলিউশন টাইলস ডিজাইন ক্যাটালগ ও পরামর্শ" : "High-Resolution Design Catalog & Recommendations"}
+                      </h2>
+                    </div>
+                    <button
+                      onClick={() => navigate("/catalog")}
+                      className="px-4 py-2 bg-[#102B4E] hover:bg-[#173B6B] text-[#D9B66F] text-xs font-bold rounded-lg border border-[#D9B66F]/40 inline-flex items-center gap-1.5 self-start md:self-auto"
+                    >
+                      <span>{lang === "bn" ? `সম্পূর্ণ ক্যাটালগ দেখুন (${catalogItems.length}টি)` : `View Full Catalog (${catalogItems.length})`}</span>
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    {catalogItems.slice(0, 4).map(item => (
+                      <div
+                        key={item.id}
+                        className="surface-multilayer border border-white/10 hover:border-[#D9B66F]/55 rounded-xl overflow-hidden flex flex-col justify-between transition-colors"
+                      >
+                        <div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setLightboxItem(item);
+                              setLightboxZoomed(false);
+                            }}
+                            className="relative aspect-[4/3] w-full overflow-hidden bg-slate-900 group block"
+                          >
+                            <img
+                              src={item.imageUrl}
+                              alt={item.titleBn}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end justify-between p-3">
+                              <span className="text-[11px] font-semibold text-[#D9B66F]">{item.roomType}</span>
+                              <span className="text-[11px] text-white inline-flex items-center gap-1 bg-black/50 px-2 py-0.5 rounded">
+                                <ZoomIn className="w-3 h-3" /> HD
+                              </span>
+                            </div>
+                          </button>
+                          <div className="p-4 space-y-2">
+                            <div className="text-[11px] text-slate-400">
+                              {item.tileSize} · {item.finish}
+                            </div>
+                            <h3 className="text-sm font-bold text-white leading-snug">{item.titleBn}</h3>
+                            <p className="text-xs text-slate-300 line-clamp-3 leading-relaxed">{item.suggestionBn}</p>
+                          </div>
+                        </div>
+                        <div className="px-4 pb-4 pt-2 border-t border-white/10 flex items-center justify-between text-xs">
+                          <span className="font-mono-tabular font-bold text-[#D9B66F]">৳ {Number(item.pricePerSqFt).toLocaleString()} / বর্গফুট</span>
+                          <button
+                            type="button"
+                            onClick={() => navigate("/catalog")}
+                            className="text-slate-200 hover:text-[#D9B66F] font-semibold inline-flex items-center gap-1"
+                          >
+                            <span>বিস্তারিত</span>
+                            <ChevronRight className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            )}
+
             {/* HONESTY & WORKMANSHIP PHILOSOPHY SECTION */}
             <section className="py-16 md:py-20 max-w-7xl mx-auto px-4 md:px-6">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
@@ -1045,12 +1145,12 @@ function PublicBusinessSite({
                   </span>
                   <h2 className="text-2xl md:text-4xl font-bold text-[#F5F0E9] leading-snug text-balance">
                     {lang === "bn"
-                      ? "আমাদের কাজ, আমাদের সততাই আমাদের একমাত্র ভরসা"
+                      ? (siteContent.ethosHeadlineBn || "আমাদের কাজ, আমাদের সততাই আমাদের একমাত্র ভরসা")
                       : "Our Work and Our Integrity Are Our Sole Foundation"}
                   </h2>
                   <p className="text-slate-300 text-sm md:text-base leading-relaxed">
                     {lang === "bn"
-                      ? "একটি ভবনের মেঝে ও দেয়াল শুধু সৌন্দর্য নয়—এটি সারা জীবনের স্থায়িত্বের প্রতীক। তাই প্রতিটি বর্গফুটের কাজে আমরা কোনো গোপনীয়তা বা আপস করি না। মিস্ত্রি, সুপারভাইজার থেকে শুরু করে চূড়ান্ত বিল পর্যন্ত প্রতিটি ধাপে স্বচ্ছতাই আমাদের প্রকৃত মূলধন।"
+                      ? (siteContent.ethosBodyBn || "একটি ভবনের মেঝে ও দেয়াল শুধু সৌন্দর্য নয়—এটি সারা জীবনের স্থায়িত্বের প্রতীক। তাই প্রতিটি বর্গফুটের কাজে আমরা কোনো গোপনীয়তা বা আপস করি না।")
                       : "A building's floors and walls represent lifelong durability. From mortar ratio and laser alignment to transparent square-foot billing, complete honesty at every step is our true capital."}
                   </p>
                   <div className="pt-2">
@@ -1192,6 +1292,8 @@ function PublicBusinessSite({
             <TileMarbleCostCalculator
               lang={lang}
               rates={publicData.rates || []}
+              preset={calcPreset}
+              onExportPdf={reportData => setCalcPdfData(reportData)}
               onSendToQuote={(payload: { category: string; area: number; materials: string; notes: string }) => {
                 setQuotationForm(prev => ({
                   ...prev,
@@ -1248,6 +1350,212 @@ function PublicBusinessSite({
           </section>
         )}
 
+        {/* DESIGN CATALOG PAGE (/catalog) — BANGLADESHI ARCHITECTURAL RECOMMENDATIONS & HIGH-RES GALLERY */}
+        {activeSection === "catalog" && (
+          <section className="max-w-7xl mx-auto px-4 md:px-6 py-14 space-y-12">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-white/10 pb-6">
+              <div>
+                <span className="text-xs font-semibold text-[#D9B66F]">
+                  {lang === "bn" ? "বাংলাদেশের আবহাওয়া ও ভবন উপযোগী আধুনিক ডিজাইন" : "Bangladeshi Architectural Finishing Guide & Catalog"}
+                </span>
+                <h2 className="text-3xl font-bold text-[#F5F0E9] mt-1">
+                  {lang === "bn" ? "হাই-রেজোলিউশন টাইলস ডিজাইন ক্যাটালগ ও পরামর্শ" : "High-Resolution Design Catalog & Tile Recommendations"}
+                </h2>
+                <p className="text-sm text-slate-300 mt-2 max-w-3xl">
+                  {lang === "bn"
+                    ? "ওয়াশরুম, ড্রয়িং-ডাইনিং, কিচেন ও সিঁড়িতে বাংলাদেশের পরিবেশ অনুযায়ী কোন টাইলস, গ্রানাইট বা গ্রাউট সবচেয়ে ভালো হবে তা হাই-রেজোলিউশন ছবিসহ দেখুন।"
+                    : "Explore real Bangladeshi apartment & commercial interior designs with high-resolution zoom view, tile size, finish, and technical guidance."}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#091120]/90 border border-white/10 rounded-xl self-start">
+                {[
+                  { id: "All", bn: "সব ডিজাইন", en: "All" },
+                  { id: "Washroom", bn: "ওয়াশরুম ও বাথরুম", en: "Washroom" },
+                  { id: "Living", bn: "ড্রয়িং ও ফ্লোর", en: "Living & Floor" },
+                  { id: "Kitchen", bn: "কিচেন ও ব্যালকনি", en: "Kitchen & Balcony" },
+                  { id: "Staircase", bn: "সিঁড়ি ও গ্রানাইট", en: "Staircase" }
+                ].map(cat => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setCatalogCategory(cat.id)}
+                    className={`px-3 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
+                      catalogCategory === cat.id
+                        ? "bg-[#C49336] text-[#090E1A]"
+                        : "text-slate-300 hover:text-white hover:bg-white/5"
+                    }`}
+                  >
+                    {lang === "bn" ? cat.bn : cat.en}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Catalog Design Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {catalogItems
+                .filter(item => catalogCategory === "All" || item.category?.toLowerCase() === catalogCategory.toLowerCase())
+                .map(item => (
+                  <article
+                    key={item.id}
+                    className="surface-multilayer border border-white/10 hover:border-[#D9B66F]/55 rounded-2xl overflow-hidden flex flex-col justify-between transition-colors shadow-xl"
+                  >
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLightboxItem(item);
+                          setLightboxZoomed(false);
+                        }}
+                        className="relative aspect-[4/3] w-full overflow-hidden bg-slate-900 group block"
+                      >
+                        <img
+                          src={item.imageUrl}
+                          alt={lang === "bn" ? item.titleBn : item.titleEn}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent flex items-end justify-between p-4">
+                          <div className="text-left">
+                            <div className="text-[11px] font-semibold text-[#D9B66F]">{item.roomType}</div>
+                            <div className="text-xs text-slate-200 font-mono-tabular">{item.tileSize}</div>
+                          </div>
+                          <span className="px-2.5 py-1 rounded-lg bg-[#091120]/85 border border-[#D9B66F]/50 text-[11px] text-white inline-flex items-center gap-1">
+                            <ZoomIn className="w-3.5 h-3.5 text-[#D9B66F]" />
+                            <span>HD ভিউ</span>
+                          </span>
+                        </div>
+                      </button>
+
+                      <div className="p-5 space-y-3">
+                        <div className="text-[11px] text-slate-400">
+                          {item.finish} · {item.materialGrade}
+                        </div>
+                        <h3 className="text-lg font-bold text-white leading-snug">
+                          {lang === "bn" ? item.titleBn : item.titleEn}
+                        </h3>
+                        <div className="bg-[#091120]/75 border border-white/10 rounded-xl p-3.5 space-y-1">
+                          <div className="text-[11px] font-bold text-[#D9B66F]">
+                            {lang === "bn" ? "বাংলাদেশের প্রেক্ষাপটে আমাদের পরামর্শ" : "Our Bangladesh Site Advice"}
+                          </div>
+                          <p className="text-xs text-slate-200 leading-relaxed">
+                            {lang === "bn" ? item.suggestionBn : item.suggestionEn || item.suggestionBn}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="px-5 pb-5 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <span className="text-[11px] text-slate-400 block">আনুমানিক দর</span>
+                        <span className="text-base font-bold font-mono-tabular text-[#D9B66F]">
+                          ৳ {Number(item.pricePerSqFt).toLocaleString()} / বর্গফুট
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const workMap: Record<string, string> = {
+                              Washroom: "Bathroom Tiles Installation",
+                              Living: "Floor Tiles Installation",
+                              Kitchen: "Wall Tiles Installation",
+                              Staircase: "Staircase Flooring"
+                            };
+                            setCalcPreset({
+                              workType: workMap[item.category] || "Floor Tiles Installation",
+                              materialRate: Number(item.pricePerSqFt) || 165
+                            });
+                            navigate("/services");
+                          }}
+                          className="px-3 py-2 bg-[#102B4E] hover:bg-[#173B6B] text-white text-xs font-semibold rounded-lg border border-white/15"
+                        >
+                          খরচ হিসাব
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setQuotationForm(prev => ({
+                              ...prev,
+                              category: item.category === "Washroom" ? "Bathroom Tiles Installation" : item.category === "Staircase" ? "Granite Installation" : "Floor Tiles Installation",
+                              materials: item.materialGrade || item.titleBn
+                            }));
+                            navigate("/quote");
+                          }}
+                          className="px-3 py-2 bg-[#C49336] hover:bg-[#D9B66F] text-[#090E1A] text-xs font-bold rounded-lg"
+                        >
+                          কোোটেশন
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+            </div>
+
+            {/* Bangladeshi Room-by-Room Tile & Material Technical Advisory Matrix */}
+            <div className="surface-multilayer border border-[#D9B66F]/35 rounded-2xl p-6 md:p-8 space-y-5">
+              <div>
+                <h3 className="text-xl md:text-2xl font-bold text-[#F5F0E9]">
+                  {lang === "bn" ? "বাংলাদেশের ভবনের জন্য রুম-ভিত্তিক টাইলস ও ফ্লোরিং গাইডলাইন" : "Room-by-Room Bangladeshi Tile & Stone Advisory"}
+                </h3>
+                <p className="text-xs text-slate-300 mt-1">
+                  {lang === "bn" ? "আর্দ্রতা, তাপমাত্রা ও দীর্ঘস্থায়ী ব্যবহারের ওপর ভিত্তি করে কোন অংশে কী ব্যবহার করবেন" : "Practical engineering selection matrix for Bangladesh apartments and commercial projects"}
+                </p>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className="border-b border-[#D9B66F]/40 text-[#D9B66F]">
+                      <th className="py-3 pr-4">রুম / স্থান</th>
+                      <th className="py-3 pr-4">উপযুক্ত টাইলস সাইজ</th>
+                      <th className="py-3 pr-4">ফিনিশ ও মান</th>
+                      <th className="py-3 pr-4">সেটিং মসলা ও গ্রাউট</th>
+                      <th className="py-3">কেন এটি ভালো (বাংলাদেশি প্রেক্ষাপট)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/10 text-slate-200">
+                    <tr>
+                      <td className="py-3 pr-4 font-bold text-white">ওয়াশরুম ফ্লোর</td>
+                      <td className="py-3 pr-4 font-mono-tabular">৩০০×৩০০ মিমি (১২″×১২″)</td>
+                      <td className="py-3 pr-4">ম্যাট অ্যান্টি-স্কিড পোরসিলিন</td>
+                      <td className="py-3 pr-4">টাইলস অ্যাডহেসিভ + ইপক্সি গ্রাউট</td>
+                      <td className="py-3">সাবান-পানিতে পা পিছলায় না ও নিচতলায় পানি চুইয়ে ড্যাম্প হয় না।</td>
+                    </tr>
+                    <tr>
+                      <td className="py-3 pr-4 font-bold text-white">ওয়াশরুম দেয়াল</td>
+                      <td className="py-3 pr-4 font-mono-tabular">৩০০×৬০০ মিমি (১২″×২৪″)</td>
+                      <td className="py-3 pr-4">গ্লসি মার্বেল-ভেইন সিরামিক</td>
+                      <td className="py-3 pr-4">হোয়াইট অ্যাডহেসিভ + ওয়াটারপ্রুফ গ্রাউট</td>
+                      <td className="py-3">আয়রন বা সাবানের দাগ সহজেই মোছা যায়, ছোট বাথরুমও উজ্জ্বল ও বড় দেখায়।</td>
+                    </tr>
+                    <tr>
+                      <td className="py-3 pr-4 font-bold text-white">ড্রয়িং ও ডাইনিং</td>
+                      <td className="py-3 pr-4 font-mono-tabular">৮০০×৮০০ বা ৬০০×৬০০</td>
+                      <td className="py-3 pr-4">মিরর-পলিশ ডাবল-চার্জ পোরসিলিন</td>
+                      <td className="py-3 pr-4">সিমেন্ট-বালু + ২মিমি স্পেসার ও গ্রাউট</td>
+                      <td className="py-3">জোড়া কম থাকে, ধুলা জমে না এবং কালো গ্রানাইট বর্ডার দিলে লাক্সারি লুক আসে।</td>
+                    </tr>
+                    <tr>
+                      <td className="py-3 pr-4 font-bold text-white">কিচেন ও ব্যালকনি</td>
+                      <td className="py-3 pr-4 font-mono-tabular">২০০×১২০০ উড-প্ল্যাঙ্ক / স্ল্যাব</td>
+                      <td className="py-3 pr-4">রাস্তিক অ্যান্টি-স্লিপ + ব্ল্যাক গ্রানাইট টপ</td>
+                      <td className="py-3 pr-4">ইপক্সি গ্রাউট + স্লোপ ফিনিশিং</td>
+                      <td className="py-3">তাপ ও তেলের দাগ প্রতিরোধী এবং বৃষ্টির ছাঁটে বারান্দায় পিছলে যাওয়ার ভয় থাকে না।</td>
+                    </tr>
+                    <tr>
+                      <td className="py-3 pr-4 font-bold text-white">সিঁড়ি ও মেইন লবি</td>
+                      <td className="py-3 pr-4 font-mono-tabular">১৮ মিমি গ্রানাইট / মার্বেল স্ল্যাব</td>
+                      <td className="py-3 pr-4">ডাবল অ্যান্টি-স্লিপ খাঁজ ও নজিং</td>
+                      <td className="py-3 pr-4">হাই-গ্রেড সিমেন্ট-অ্যাডহেসিভ ও ডায়মন্ড পলিশ</td>
+                      <td className="py-3">অতিরিক্ত হাঁটাচলায় ভাঙে না; প্রান্তে নজিং থাকায় বর্ষায় সিঁড়িতে ওঠানামা নিরাপদ।</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* PROJECTS GALLERY PAGE */}
         {activeSection === "projects" && (
           <section className="max-w-7xl mx-auto px-4 md:px-6 py-14 space-y-12">
@@ -1259,7 +1567,7 @@ function PublicBusinessSite({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {REEL_SCENES.map((sc, idx) => (
+              {activeScenes.map((sc, idx) => (
                 <div key={idx} className="surface-multilayer border border-white/10 rounded-xl overflow-hidden">
                   <div className="aspect-[16/10] overflow-hidden bg-slate-900">
                     <img src={sc.src} alt={sc.titleEn} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
@@ -1531,13 +1839,13 @@ function PublicBusinessSite({
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Contact via WhatsApp"
-        className="fixed bottom-5 right-5 w-12 h-12 bg-emerald-700 hover:bg-emerald-600 text-white rounded-full flex items-center justify-center shadow-xl border border-[#D9B66F]/50 z-40 transition-transform hover:scale-105"
+        className="no-print fixed bottom-5 right-5 w-12 h-12 bg-emerald-700 hover:bg-emerald-600 text-white rounded-full flex items-center justify-center shadow-xl border border-[#D9B66F]/50 z-40 transition-transform hover:scale-105"
       >
         <Phone className="w-5 h-5" />
       </a>
 
       {/* Quiet Corporate Footer (No Admin Portal Links Exposed Publicly) */}
-      <footer className="relative z-10 bg-[#070B14]/95 border-t border-white/10 py-10 mt-auto">
+      <footer className="no-print relative z-10 bg-[#070B14]/95 border-t border-white/10 py-10 mt-auto">
         <div className="max-w-7xl mx-auto px-4 md:px-6 grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="space-y-3">
             <div className="flex items-center gap-3">
@@ -1552,10 +1860,11 @@ function PublicBusinessSite({
             <div className="font-semibold text-[#D9B66F]">দ্রুত লিংক</div>
             <div className="flex flex-wrap gap-4">
               <button onClick={() => navigate("/")} className="hover:text-white">হোম</button>
-              <button onClick={() => navigate("/services")} className="hover:text-white">সেবা</button>
+              <button onClick={() => navigate("/catalog")} className="hover:text-white">ডিজাইন ক্যাটালগ</button>
+              <button onClick={() => navigate("/services")} className="hover:text-white">সেবা ও ক্যালকুলেটর</button>
               <button onClick={() => navigate("/projects")} className="hover:text-white">প্রজেক্ট</button>
               <button onClick={() => navigate("/rashid")} className="hover:text-white">মালিকের প্রোফাইল</button>
-              <button onClick={() => navigate("/quote")} className="hover:text-white">কোোটেশন</button>
+              <button onClick={() => navigate("/quote")} className="hover:text-white">কোটেশন</button>
               <button onClick={() => navigate("/contact")} className="hover:text-white">যোগাযোগ</button>
             </div>
           </div>
@@ -1569,6 +1878,271 @@ function PublicBusinessSite({
           © 2026 Rashid Tiles & Flooring Solutions. All rights reserved.
         </div>
       </footer>
+
+      {/* HIGH-RESOLUTION CATALOG LIGHTBOX VIEWER */}
+      {lightboxItem && (
+        <div
+          className="no-print fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto"
+          onClick={() => setLightboxItem(null)}
+        >
+          <div
+            className="surface-multilayer border border-[#D9B66F]/55 rounded-2xl max-w-5xl w-full overflow-hidden shadow-2xl"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-[#070B14]/90">
+              <div className="text-xs text-[#D9B66F] font-semibold">
+                {lightboxItem.roomType} · {lightboxItem.tileSize}
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setLightboxZoomed(z => !z)}
+                  className="px-3 py-1.5 rounded-lg bg-[#102B4E] hover:bg-[#173B6B] text-white text-xs font-semibold inline-flex items-center gap-1"
+                >
+                  <ZoomIn className="w-3.5 h-3.5 text-[#D9B66F]" />
+                  <span>{lightboxZoomed ? "স্বাভাবিক জুম" : "জুম ইন (HD)"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLightboxItem(null)}
+                  className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12">
+              <div className="lg:col-span-7 bg-[#050811] overflow-auto max-h-[70vh] flex items-center justify-center">
+                <img
+                  src={lightboxItem.imageUrl}
+                  alt={lightboxItem.titleBn}
+                  onClick={() => setLightboxZoomed(z => !z)}
+                  className={`transition-transform duration-300 cursor-zoom-in ${
+                    lightboxZoomed ? "scale-150 object-contain" : "w-full h-full max-h-[65vh] object-contain"
+                  }`}
+                />
+              </div>
+              <div className="lg:col-span-5 p-6 flex flex-col justify-between space-y-5 bg-[#0A1324]/95">
+                <div className="space-y-4">
+                  <h3 className="text-xl font-bold text-white leading-snug">{lightboxItem.titleBn}</h3>
+                  <div className="text-xs text-slate-400">{lightboxItem.titleEn}</div>
+                  <div className="space-y-2 text-xs bg-[#091120] border border-white/10 rounded-xl p-3.5">
+                    <div className="flex justify-between"><span className="text-slate-400">সাইজ:</span><span className="font-mono-tabular text-white">{lightboxItem.tileSize}</span></div>
+                    <div className="flex justify-between"><span className="text-slate-400">ফিনিশ:</span><span className="text-white">{lightboxItem.finish}</span></div>
+                    <div className="flex justify-between"><span className="text-slate-400">প্রস্তাবিত গ্রেড:</span><span className="text-white">{lightboxItem.materialGrade}</span></div>
+                    <div className="flex justify-between"><span className="text-slate-400">আনুমানিক দর:</span><span className="font-mono-tabular font-bold text-[#D9B66F]">৳ {Number(lightboxItem.pricePerSqFt).toLocaleString()} / বর্গফুট</span></div>
+                  </div>
+                  <div className="bg-[#102B4E]/45 border border-[#D9B66F]/30 rounded-xl p-4 space-y-1">
+                    <div className="text-xs font-bold text-[#D9B66F]">বাংলাদেশি সাইট ও ডিজাইন পরামর্শ</div>
+                    <p className="text-xs text-slate-200 leading-relaxed">{lightboxItem.suggestionBn}</p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2.5 pt-2 border-t border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCalcPreset({
+                        workType: lightboxItem.category === "Washroom" ? "Bathroom Tiles Installation" : lightboxItem.category === "Staircase" ? "Staircase Flooring" : "Floor Tiles Installation",
+                        materialRate: Number(lightboxItem.pricePerSqFt) || 165
+                      });
+                      setLightboxItem(null);
+                      navigate("/services");
+                    }}
+                    className="flex-1 py-2.5 px-3 bg-[#102B4E] hover:bg-[#173B6B] text-white text-xs font-bold rounded-lg border border-white/15"
+                  >
+                    খরচ ক্যালকুলেটর
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuotationForm(prev => ({ ...prev, materials: lightboxItem.materialGrade || lightboxItem.titleBn }));
+                      setLightboxItem(null);
+                      navigate("/quote");
+                    }}
+                    className="flex-1 py-2.5 px-3 bg-[#C49336] hover:bg-[#D9B66F] text-[#090E1A] text-xs font-bold rounded-lg"
+                  >
+                    কোটেশন অনুরোধ
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* COST CALCULATOR CLEAN FORMATTED A4 PDF REPORT MODAL */}
+      {calcPdfData && (
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 overflow-y-auto print:static print:bg-white print:p-0">
+          <div className="print-only-sheet bg-white text-slate-900 rounded-2xl max-w-4xl w-full p-6 md:p-8 shadow-2xl space-y-6">
+            <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+              <div className="text-sm font-bold text-[#102B4E]">
+                {lang === "bn" ? "ক্যালকুলেটর এস্টিমেট PDF প্রিভিউ" : "Cost Estimate PDF Preview"}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="px-4 py-2 bg-[#102B4E] hover:bg-[#173B6B] text-white text-xs font-bold rounded-lg inline-flex items-center gap-1.5"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>{lang === "bn" ? "প্রিন্ট / Save as PDF" : "Print / Save as PDF"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const html = `<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>Cost Estimate - Rashid Tiles</title>
+                    <style>body{font-family:'Hind Siliguri',sans-serif;padding:32px;color:#0f172a;background:#fff}h1{margin:0;font-size:20px;color:#102B4E}.sub{font-size:12px;color:#475569;margin-bottom:18px}.grid{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}.box{border:1px solid #cbd5e1;padding:10px 14px;border-radius:8px;min-width:140px}table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:18px}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left}th{background:#102B4E;color:#fff}.total{background:#fef3c7;border:1px solid #C49336;padding:12px 16px;border-radius:8px;display:flex;justify-content:space-between;font-weight:bold;font-size:16px}</style></head><body>
+                    <h1>রশিদ টাইলস অ্যান্ড ফ্লোরিং সলিউশনস</h1>
+                    <div class="sub">অম্বিকাপুর, ফরিদপুর · মোবাইল: ${owner.phone} · তারিখ: ${calcPdfData.date} · Ref: ${calcPdfData.refId}</div>
+                    <div class="grid"><div class="box"><small>কাজের ধরণ</small><div><strong>${calcPdfData.workLabel}</strong></div></div><div class="box"><small>ম্যাটেরিয়াল</small><div><strong>${calcPdfData.materialLabel}</strong></div></div><div class="box"><small>অপচয়সহ মোট</small><div><strong>${calcPdfData.grossArea} sq ft (+${calcPdfData.wastagePct}%)</strong></div></div></div>
+                    <table><thead><tr><th>রুম / জোন</th><th>মাপ (ফুট)</th><th>সংখ্যা</th><th>মূল ক্ষেত্রফল</th><th>অপচয়সহ ক্ষেত্রফল</th></tr></thead>
+                    <tbody>${calcPdfData.rooms.map((r: any) => `<tr><td>${r.name}</td><td>${r.dimText}</td><td>${r.qty}</td><td>${r.area} sq ft</td><td>${r.grossRoomArea} sq ft</td></tr>`).join("")}</tbody></table>
+                    <table><thead><tr><th>খরচের খাত</th><th>পরিমাণ</th><th>মোট (৳)</th></tr></thead>
+                    <tbody><tr><td>টাইলস/মার্বেল</td><td>${calcPdfData.grossArea} sq ft × ৳${calcPdfData.materialRate}</td><td>৳ ${calcPdfData.tileOrSlabCost.toLocaleString()}</td></tr>
+                    ${calcPdfData.includeConsumables ? `<tr><td>সিমেন্ট (${calcPdfData.cementBags} ব্যাগ), অ্যাডহেসিভ ও গ্রাউট (${calcPdfData.adhesiveKg} কেজি)</td><td>${calcPdfData.netArea} sq ft</td><td>৳ ${calcPdfData.consumablesCost.toLocaleString()}</td></tr>` : ""}
+                    <tr><td>দক্ষ মিস্ত্রি মজুরি</td><td>${calcPdfData.netArea} sq ft × ৳${calcPdfData.laborRate}</td><td>৳ ${calcPdfData.laborCost.toLocaleString()}</td></tr></tbody></table>
+                    <div class="total"><span>সর্বমোট আনুমানিক প্রাক্কলন</span><span>৳ ${calcPdfData.totalEstimatedCost.toLocaleString()}</span></div>
+                    </body></html>`;
+                    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = `rashid-estimate-${calcPdfData.refId}.html`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}
+                  className="px-4 py-2 bg-[#C49336] hover:bg-[#D9B66F] text-[#090E1A] text-xs font-bold rounded-lg inline-flex items-center gap-1.5"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>{lang === "bn" ? "ডাউনলোড (.html)" : "Download (.html)"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCalcPdfData(null)}
+                  className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg"
+                >
+                  বন্ধ করুন
+                </button>
+              </div>
+            </div>
+
+            {/* Letterhead */}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-[#C49336] pb-4">
+              <div className="flex items-center gap-3">
+                <img src={OFFICIAL_LOGO} alt="Logo" className="w-14 h-14 object-contain rounded-lg bg-[#140A12] p-1 border border-[#C49336]" />
+                <div>
+                  <h2 className="text-xl font-bold text-[#102B4E]">রশিদ টাইলস অ্যান্ড ফ্লোরিং সলিউশনস</h2>
+                  <p className="text-xs text-slate-600">অম্বিকাপুর, ফরিদপুর · মোবাইল: {owner.phone} · ডিজাইন • নির্মাণ • স্থায়িত্ব</p>
+                </div>
+              </div>
+              <div className="text-right text-xs text-slate-600">
+                <div className="font-bold text-[#102B4E]">টাইলস ও মার্বেল খরচ প্রাক্কলন রিপোর্ট</div>
+                <div className="font-mono-tabular">Ref: {calcPdfData.refId} · {calcPdfData.date}</div>
+              </div>
+            </div>
+
+            {/* Specification Summary */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div className="border border-slate-200 rounded-lg p-3 bg-slate-50">
+                <div className="text-slate-500">কাজের ধরণ</div>
+                <div className="font-bold text-[#102B4E] mt-0.5">{calcPdfData.workLabel}</div>
+              </div>
+              <div className="border border-slate-200 rounded-lg p-3 bg-slate-50">
+                <div className="text-slate-500">ম্যাটেরিয়াল গ্রেড</div>
+                <div className="font-bold text-[#102B4E] mt-0.5">{calcPdfData.materialLabel}</div>
+              </div>
+              <div className="border border-slate-200 rounded-lg p-3 bg-slate-50">
+                <div className="text-slate-500">মূল ক্ষেত্রফল (Net)</div>
+                <div className="font-bold font-mono-tabular text-[#102B4E] mt-0.5">{calcPdfData.netArea.toLocaleString()} sq ft</div>
+              </div>
+              <div className="border border-[#C49336]/50 rounded-lg p-3 bg-amber-50">
+                <div className="text-slate-600">{calcPdfData.wastagePct}% অপচয়সহ মোট</div>
+                <div className="font-bold font-mono-tabular text-[#102B4E] mt-0.5">{calcPdfData.grossArea.toLocaleString()} sq ft</div>
+              </div>
+            </div>
+
+            {/* Room Breakdown Table */}
+            <div className="space-y-2">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-[#102B4E]">রুম ও জোন অনুযায়ী মাপ (Room Breakdown)</h3>
+              <table className="w-full text-left text-xs border-collapse border border-slate-300">
+                <thead>
+                  <tr className="bg-[#102B4E] text-white">
+                    <th className="px-3 py-2 border border-slate-300">রুম / জোন</th>
+                    <th className="px-3 py-2 border border-slate-300">মাপ (ফুট)</th>
+                    <th className="px-3 py-2 border border-slate-300">সংখ্যা</th>
+                    <th className="px-3 py-2 border border-slate-300 text-right">মূল ক্ষেত্রফল</th>
+                    <th className="px-3 py-2 border border-slate-300 text-right">অপচয়সহ মোট</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {calcPdfData.rooms.map((r: any, idx: number) => (
+                    <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-slate-50"}>
+                      <td className="px-3 py-2 border border-slate-300 font-semibold text-slate-800">{r.name}</td>
+                      <td className="px-3 py-2 border border-slate-300 font-mono-tabular">{r.dimText}</td>
+                      <td className="px-3 py-2 border border-slate-300 font-mono-tabular">{r.qty}</td>
+                      <td className="px-3 py-2 border border-slate-300 text-right font-mono-tabular">{r.area.toLocaleString()} sq ft</td>
+                      <td className="px-3 py-2 border border-slate-300 text-right font-mono-tabular font-semibold">{r.grossRoomArea.toLocaleString()} sq ft</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Cost & Quantity Breakdown */}
+            <div className="space-y-2">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-[#102B4E]">মালামাল ও ব্যয়ের বিস্তারিত হিসাব</h3>
+              <table className="w-full text-left text-xs border-collapse border border-slate-300">
+                <thead>
+                  <tr className="bg-slate-800 text-white">
+                    <th className="px-3 py-2 border border-slate-300">খরচের খাত</th>
+                    <th className="px-3 py-2 border border-slate-300">হিসাব ও আনুমানিক পরিমাণ</th>
+                    <th className="px-3 py-2 border border-slate-300 text-right">মোট খরচ (৳)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td className="px-3 py-2 border border-slate-300 font-semibold">টাইলস / মার্বেল ম্যাটেরিয়াল</td>
+                    <td className="px-3 py-2 border border-slate-300 font-mono-tabular">
+                      {calcPdfData.grossArea.toLocaleString()} sq ft × ৳{calcPdfData.materialRate}
+                      {calcPdfData.boxesNeeded > 0 ? ` (~${calcPdfData.boxesNeeded} বক্স)` : ""}
+                    </td>
+                    <td className="px-3 py-2 border border-slate-300 text-right font-mono-tabular font-bold">৳ {calcPdfData.tileOrSlabCost.toLocaleString()}</td>
+                  </tr>
+                  {calcPdfData.includeConsumables && (
+                    <tr className="bg-slate-50">
+                      <td className="px-3 py-2 border border-slate-300 font-semibold">সিমেন্ট, বালু, অ্যাডহেসিভ ও গ্রাউট</td>
+                      <td className="px-3 py-2 border border-slate-300 font-mono-tabular">
+                        ~{calcPdfData.cementBags} ব্যাগ সিমেন্ট, {calcPdfData.adhesiveKg} কেজি অ্যাডহেসিভ/গ্রাউট ({calcPdfData.netArea} sq ft)
+                      </td>
+                      <td className="px-3 py-2 border border-slate-300 text-right font-mono-tabular font-bold">৳ {calcPdfData.consumablesCost.toLocaleString()}</td>
+                    </tr>
+                  )}
+                  <tr>
+                    <td className="px-3 py-2 border border-slate-300 font-semibold">দক্ষ মিস্ত্রি ও ফিটিং মজুরি</td>
+                    <td className="px-3 py-2 border border-slate-300 font-mono-tabular">{calcPdfData.netArea.toLocaleString()} sq ft × ৳{calcPdfData.laborRate}</td>
+                    <td className="px-3 py-2 border border-slate-300 text-right font-mono-tabular font-bold">৳ {calcPdfData.laborCost.toLocaleString()}</td>
+                  </tr>
+                  <tr className="bg-amber-50 font-bold text-[#102B4E]">
+                    <td className="px-3 py-2.5 border border-slate-300" colSpan={2}>
+                      সর্বমোট আনুমানিক খরচ (গড় ~৳{calcPdfData.perSqFtAllIn.toLocaleString()} / বর্গফুট)
+                    </td>
+                    <td className="px-3 py-2.5 border border-slate-300 text-right font-mono-tabular text-base">
+                      ৳ {calcPdfData.totalEstimatedCost.toLocaleString()}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div className="pt-4 border-t border-slate-200 flex flex-wrap justify-between gap-2 text-[11px] text-slate-500">
+              <span>* সাইট লেজার পরিমাপ ও ব্র্যান্ড নির্বাচনের পর চূড়ান্ত বিল নির্ধারণ করা হয়।</span>
+              <span>স্বত্বাধিকারী: {owner.nameBn} ({owner.phone})</span>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -1701,10 +2275,14 @@ const CALC_MATERIAL_OPTIONS = [
 function TileMarbleCostCalculator({
   lang,
   rates,
+  preset,
+  onExportPdf,
   onSendToQuote
 }: {
   lang: "bn" | "en";
   rates: Array<{ category: string; unit: string; rate: number; materialIncluded?: boolean }>;
+  preset?: { workType?: string; materialRate?: number } | null;
+  onExportPdf: (reportData: any) => void;
   onSendToQuote: (payload: { category: string; area: number; materials: string; notes: string }) => void;
 }) {
   const getRateForWork = useCallback(
@@ -1726,6 +2304,20 @@ function TileMarbleCostCalculator({
     { id: "rm-1", name: lang === "bn" ? "ড্রয়িং ও ডাইনিং" : "Living & Dining", lengthFt: 22, widthFt: 14, heightFt: 7, qty: 1 },
     { id: "rm-2", name: lang === "bn" ? "বেডরুম" : "Bedroom", lengthFt: 14, widthFt: 12, heightFt: 7, qty: 2 }
   ]);
+
+  useEffect(() => {
+    if (preset?.workType) {
+      setWorkType(preset.workType);
+      const opt = CALC_WORK_OPTIONS.find(w => w.id === preset.workType);
+      if (opt) {
+        setLaborRate(getRateForWork(opt.id, opt.defaultLabor));
+        setSurfaceMode(opt.defaultMode);
+      }
+    }
+    if (preset?.materialRate !== undefined) {
+      setMaterialRate(preset.materialRate);
+    }
+  }, [preset, getRateForWork]);
 
   useEffect(() => {
     const opt = CALC_WORK_OPTIONS.find(w => w.id === workType);
@@ -2254,15 +2846,59 @@ function TileMarbleCostCalculator({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleSendQuote}
-            disabled={netArea <= 0}
-            className="w-full py-3 px-4 bg-[#C49336] hover:bg-[#D9B66F] disabled:opacity-50 text-[#090E1A] font-bold text-sm rounded-lg transition-colors flex items-center justify-center gap-2 shadow-lg"
-          >
-            <span>{lang === "bn" ? "এই মাপে অফিসিয়াল কোটেশন নিন" : "Request Official Quote With This Estimate"}</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </button>
+          <div className="space-y-2.5">
+            <button
+              type="button"
+              onClick={() =>
+                onExportPdf({
+                  refId: `EST-${Date.now().toString().slice(-5)}`,
+                  date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
+                  workLabel: lang === "bn" ? selectedWork.bn : selectedWork.en,
+                  materialLabel: lang === "bn" ? selectedMaterial.bn : selectedMaterial.en,
+                  surfaceMode,
+                  wastagePct,
+                  netArea,
+                  grossArea,
+                  boxesNeeded,
+                  includeConsumables,
+                  cementBags,
+                  adhesiveKg,
+                  materialRate,
+                  laborRate,
+                  tileOrSlabCost,
+                  consumablesCost,
+                  laborCost,
+                  totalEstimatedCost,
+                  perSqFtAllIn,
+                  rooms: roomBreakdown.map(r => ({
+                    name: r.name,
+                    dimText:
+                      surfaceMode === "wall"
+                        ? `${r.lengthFt} × ${r.widthFt} × H${r.heightFt} ft`
+                        : `${r.lengthFt} × ${r.widthFt} ft`,
+                    qty: r.qty,
+                    area: r.area,
+                    grossRoomArea: Math.ceil(r.area * (1 + wastagePct / 100))
+                  }))
+                })
+              }
+              disabled={netArea <= 0}
+              className="w-full py-2.5 px-4 bg-[#102B4E] hover:bg-[#173B6B] disabled:opacity-50 text-[#F5F0E9] font-bold text-xs md:text-sm rounded-lg border border-[#D9B66F]/45 transition-colors flex items-center justify-center gap-2 shadow"
+            >
+              <Printer className="w-4 h-4 text-[#D9B66F]" />
+              <span>{lang === "bn" ? "রুম ব্রেকডাউনসহ PDF রিপোর্ট এক্সপোর্ট করুন" : "Export Room Breakdown as PDF Report"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSendQuote}
+              disabled={netArea <= 0}
+              className="w-full py-3 px-4 bg-[#C49336] hover:bg-[#D9B66F] disabled:opacity-50 text-[#090E1A] font-bold text-sm rounded-lg transition-colors flex items-center justify-center gap-2 shadow-lg"
+            >
+              <span>{lang === "bn" ? "এই মাপে অফিসিয়াল কোটেশন নিন" : "Request Official Quote With This Estimate"}</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </button>
+          </div>
 
           <p className="text-[11px] text-slate-400 leading-relaxed">
             {lang === "bn"
@@ -2343,6 +2979,38 @@ function PrivateAdminPortal({
   const [ownerPhotoPreview, setOwnerPhotoPreview] = useState("");
   const [profileSaveMsg, setProfileSaveMsg] = useState("");
 
+  // Website & Catalog CMS State
+  const [cmsHeroTitleBn, setCmsHeroTitleBn] = useState("");
+  const [cmsHeroTaglineBn, setCmsHeroTaglineBn] = useState("");
+  const [cmsEthosHeadlineBn, setCmsEthosHeadlineBn] = useState("");
+  const [cmsEthosBodyBn, setCmsEthosBodyBn] = useState("");
+  const [cmsMsg, setCmsMsg] = useState("");
+  const [cmsSaving, setCmsSaving] = useState(false);
+
+  const [editingCatalogId, setEditingCatalogId] = useState<string>("");
+  const [catTitleBn, setCatTitleBn] = useState("");
+  const [catTitleEn, setCatTitleEn] = useState("");
+  const [catCategory, setCatCategory] = useState("Washroom");
+  const [catRoomType, setCatRoomType] = useState("মাস্টার বাথরুম ও ওয়াশরুম");
+  const [catTileSize, setCatTileSize] = useState("600×600 mm / 300×600 mm");
+  const [catFinish, setCatFinish] = useState("Anti-Skid Matte & Glossy Wall");
+  const [catPricePerSqFt, setCatPricePerSqFt] = useState<number>(210);
+  const [catMaterialGrade, setCatMaterialGrade] = useState("RAK / DBL / Akij Porcelain");
+  const [catSuggestionBn, setCatSuggestionBn] = useState("");
+  const [catImageUrl, setCatImageUrl] = useState("/src/assets/images/bd_washroom_luxury_1796919853605.jpg");
+  const [catFeatured, setCatFeatured] = useState(true);
+  const [catUploading, setCatUploading] = useState(false);
+
+  const [newSlideTitleBn, setNewSlideTitleBn] = useState("");
+  const [newSlideCaptionBn, setNewSlideCaptionBn] = useState("");
+  const [newSlideSrc, setNewSlideSrc] = useState("");
+  const [slideUploading, setSlideUploading] = useState(false);
+  const [rateDrafts, setRateDrafts] = useState<Record<string, number>>({});
+
+  // Voice Dock Image Attachment
+  const [pendingVoiceImageUrl, setPendingVoiceImageUrl] = useState("");
+  const [voiceImageUploading, setVoiceImageUploading] = useState(false);
+
   const [currentPw, setCurrentPw] = useState("");
   const [newPw, setNewPw] = useState("");
   const [pwMsg, setPwMsg] = useState("");
@@ -2351,6 +3019,19 @@ function PrivateAdminPortal({
     if (adminDb) {
       setCustomAdminInput(adminDb.customAdminSlug || "rt-admin");
       setOwnerPhotoPreview(adminDb.ownerProfile?.photoUrl || DEFAULT_OWNER_PHOTO);
+      if (adminDb.siteContent) {
+        setCmsHeroTitleBn(adminDb.siteContent.heroTitleBn || "রশিদ টাইলস অ্যান্ড ফ্লোরিং সলিউশনস");
+        setCmsHeroTaglineBn(adminDb.siteContent.heroTaglineBn || "ডিজাইন • নির্মাণ • স্থায়িত্ব");
+        setCmsEthosHeadlineBn(adminDb.siteContent.ethosHeadlineBn || "");
+        setCmsEthosBodyBn(adminDb.siteContent.ethosBodyBn || "");
+      }
+      if (Array.isArray(adminDb.rates)) {
+        const drafts: Record<string, number> = {};
+        adminDb.rates.forEach((r: any) => {
+          drafts[r.category] = Number(r.rate) || 0;
+        });
+        setRateDrafts(drafts);
+      }
     }
   }, [adminDb]);
 
@@ -2371,6 +3052,30 @@ function PrivateAdminPortal({
       if (!adminDb) return;
       const nowStr = new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
       const sec = section === "voice" || section === "ai" || section === "urls" || section === "owner" ? "overview" : section;
+
+      if (sec === "catalog_cms" || sec === "catalog") {
+        const items = adminDb.catalog || [];
+        setPdfExportData({
+          title: customTitle || "রশিদ টাইলস — বাংলাদেশি ডিজাইন ক্যাটালগ ও রেট কার্ড",
+          subtitle: "রুম-ভিত্তিক টাইলস, মার্বেল, গ্রানাইট সুপারিশ ও আনুমানিক দর",
+          generatedAt: nowStr,
+          kpis: [
+            { label: "মোট ডিজাইন", value: `${items.length}টি` },
+            { label: "সার্ভিস রেট", value: `${(adminDb.rates || []).length}টি` }
+          ],
+          columns: ["আইডি ও শিরোনাম", "ক্যাটাগরি ও রুম", "সাইজ ও ফিনিশ", "গ্রেড", "দর (৳/বর্গফুট)", "বাংলাদেশ সাইট সাজেশন"],
+          rows: items.map((c: any) => [
+            `${c.id} · ${c.titleBn}`,
+            `${c.category} (${c.roomType})`,
+            `${c.tileSize} · ${c.finish}`,
+            c.materialGrade || "-",
+            `৳ ${Number(c.pricePerSqFt).toLocaleString()}`,
+            c.suggestionBn || "-"
+          ]),
+          summaryNote: customNote
+        });
+        return;
+      }
 
       if (sec === "reports") {
         setPdfExportData({
@@ -2617,7 +3322,8 @@ function PrivateAdminPortal({
           body: JSON.stringify({
             message: clean,
             history: nextHistory.slice(-8),
-            activeTab: adminTab
+            activeTab: adminTab,
+            uploadedImageUrl: pendingVoiceImageUrl || undefined
           })
         });
         const data = await res.json();
@@ -2629,6 +3335,7 @@ function PrivateAdminPortal({
         }
 
         if (data.dbUpdated) {
+          setPendingVoiceImageUrl("");
           await fetchAdminData(authToken);
           refreshPublic();
         }
@@ -2663,7 +3370,7 @@ function PrivateAdminPortal({
         setVoiceThinking(false);
       }
     },
-    [adminTab, authToken, autoListen, fetchAdminData, openPdfExport, refreshPublic, speakBengali, voiceDockOpen, voiceMessages, voiceThinking]
+    [adminTab, authToken, autoListen, fetchAdminData, openPdfExport, pendingVoiceImageUrl, refreshPublic, speakBengali, voiceDockOpen, voiceMessages, voiceThinking]
   );
 
   const startListeningRef = useRef<(() => void) | null>(null);
@@ -2941,6 +3648,214 @@ function PrivateAdminPortal({
     }
   };
 
+  const uploadMediaFile = async (file: File, prefix = "design"): Promise<string | null> => {
+    return new Promise(resolve => {
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const dataUrl = String(reader.result || "");
+          const res = await fetch("/api/admin/upload-media", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${authToken}` },
+            body: JSON.stringify({ dataUrl, fileName: prefix })
+          });
+          const data = await res.json();
+          resolve(res.ok && data.url ? data.url : null);
+        } catch {
+          resolve(null);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const handleCatalogFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setCatUploading(true);
+    const url = await uploadMediaFile(file, "catalog");
+    if (url) setCatImageUrl(url);
+    setCatUploading(false);
+  };
+
+  const handleSlideFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setSlideUploading(true);
+    const url = await uploadMediaFile(file, "cover");
+    if (url) setNewSlideSrc(url);
+    setSlideUploading(false);
+  };
+
+  const handleVoiceImageSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setVoiceImageUploading(true);
+    const url = await uploadMediaFile(file, "voice_media");
+    if (url) {
+      setPendingVoiceImageUrl(url);
+      setVoiceStatusNote("ছবিটি আপলোড হয়েছে — এখন বলুন বা লিখুন কোথায় যোগ করতে চান (যেমন: ওয়াশরুম ক্যাটালগে বা কভারে)।");
+    } else {
+      setVoiceStatusNote("ছবি আপলোড করা যায়নি, অনুগ্রহ করে PNG/JPG দিন।");
+    }
+    setVoiceImageUploading(false);
+  };
+
+  const saveSiteTexts = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCmsSaving(true);
+    setCmsMsg("");
+    try {
+      const res = await fetch("/api/admin/site-content", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${authToken}` },
+        body: JSON.stringify({
+          heroTitleBn: cmsHeroTitleBn,
+          heroTaglineBn: cmsHeroTaglineBn,
+          ethosHeadlineBn: cmsEthosHeadlineBn,
+          ethosBodyBn: cmsEthosBodyBn
+        })
+      });
+      if (res.ok) {
+        setCmsMsg("পাবলিক ওয়েবসাইটের লেখা সফলভাবে আপডেট হয়েছে!");
+        await fetchAdminData(authToken);
+        refreshPublic();
+      }
+    } finally {
+      setCmsSaving(false);
+    }
+  };
+
+  const addCoverShowcaseSlide = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newSlideSrc || !newSlideTitleBn.trim()) return;
+    setCmsSaving(true);
+    setCmsMsg("");
+    try {
+      const existing = adminDb?.siteContent?.reelScenes || REEL_SCENES;
+      const updatedScenes = [
+        {
+          src: newSlideSrc,
+          titleBn: newSlideTitleBn.trim(),
+          titleEn: newSlideTitleBn.trim(),
+          captionBn: newSlideCaptionBn.trim() || "বাংলাদেশের নির্মাণ মানদণ্ড অনুযায়ী দক্ষ কারিগরদের কাজ।"
+        },
+        ...existing
+      ];
+      const res = await fetch("/api/admin/site-content", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${authToken}` },
+        body: JSON.stringify({ reelScenes: updatedScenes })
+      });
+      if (res.ok) {
+        setNewSlideTitleBn("");
+        setNewSlideCaptionBn("");
+        setNewSlideSrc("");
+        setCmsMsg("নতুন কভার শোকেস ছবি যুক্ত হয়েছে!");
+        await fetchAdminData(authToken);
+        refreshPublic();
+      }
+    } finally {
+      setCmsSaving(false);
+    }
+  };
+
+  const removeCoverSlide = async (idxToRemove: number) => {
+    const existing = adminDb?.siteContent?.reelScenes || REEL_SCENES;
+    if (existing.length <= 1) return;
+    const updatedScenes = existing.filter((_: any, i: number) => i !== idxToRemove);
+    const res = await fetch("/api/admin/site-content", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${authToken}` },
+      body: JSON.stringify({ reelScenes: updatedScenes })
+    });
+    if (res.ok) {
+      setCmsMsg("কভার স্লাইড সরানো হয়েছে।");
+      await fetchAdminData(authToken);
+      refreshPublic();
+    }
+  };
+
+  const saveCatalogItem = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!catTitleBn.trim()) return;
+    setCmsSaving(true);
+    setCmsMsg("");
+    try {
+      const res = await fetch("/api/admin/catalog", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${authToken}` },
+        body: JSON.stringify({
+          ...(editingCatalogId ? { id: editingCatalogId } : {}),
+          titleBn: catTitleBn.trim(),
+          titleEn: catTitleEn.trim() || catTitleBn.trim(),
+          category: catCategory,
+          roomType: catRoomType.trim(),
+          tileSize: catTileSize.trim(),
+          finish: catFinish.trim(),
+          pricePerSqFt: Number(catPricePerSqFt) || 180,
+          materialGrade: catMaterialGrade.trim(),
+          suggestionBn: catSuggestionBn.trim(),
+          imageUrl: catImageUrl,
+          featured: catFeatured
+        })
+      });
+      if (res.ok) {
+        setCmsMsg(editingCatalogId ? "ক্যাটালগ ডিজাইন আপডেট হয়েছে!" : "নতুন ডিজাইন ক্যাটালগে প্রকাশ হয়েছে!");
+        setEditingCatalogId("");
+        setCatTitleBn("");
+        setCatTitleEn("");
+        setCatSuggestionBn("");
+        await fetchAdminData(authToken);
+        refreshPublic();
+      }
+    } finally {
+      setCmsSaving(false);
+    }
+  };
+
+  const editCatalogItem = (item: any) => {
+    setEditingCatalogId(item.id);
+    setCatTitleBn(item.titleBn || "");
+    setCatTitleEn(item.titleEn || "");
+    setCatCategory(item.category || "Washroom");
+    setCatRoomType(item.roomType || "");
+    setCatTileSize(item.tileSize || "");
+    setCatFinish(item.finish || "");
+    setCatPricePerSqFt(Number(item.pricePerSqFt) || 180);
+    setCatMaterialGrade(item.materialGrade || "");
+    setCatSuggestionBn(item.suggestionBn || "");
+    setCatImageUrl(item.imageUrl || "/src/assets/images/bd_washroom_luxury_1796919853605.jpg");
+    setCatFeatured(Boolean(item.featured));
+  };
+
+  const deleteCatalogItem = async (id: string) => {
+    const res = await fetch(`/api/admin/catalog/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${authToken}` }
+    });
+    if (res.ok) {
+      setCmsMsg(`ডিজাইন (${id}) ক্যাটালগ থেকে মুছে ফেলা হয়েছে।`);
+      await fetchAdminData(authToken);
+      refreshPublic();
+    }
+  };
+
+  const saveServiceRate = async (category: string) => {
+    const rate = rateDrafts[category];
+    if (rate === undefined) return;
+    const res = await fetch("/api/admin/rates", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${authToken}` },
+      body: JSON.stringify({ category, rate })
+    });
+    if (res.ok) {
+      setCmsMsg(`${category}-এর দর ৳${rate}/বর্গফুট আপডেট হয়েছে!`);
+      await fetchAdminData(authToken);
+      refreshPublic();
+    }
+  };
+
   if (!currentUser) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-multilayer-luxury p-4">
@@ -3031,6 +3946,7 @@ function PrivateAdminPortal({
           <nav className="space-y-1 text-xs">
             {[
               { id: "overview", label: "ড্যাশবোর্ড ওভারভিউ", icon: Layers },
+              { id: "catalog_cms", label: "ক্যাটালগ ও সাইট CMS", icon: LayoutGrid },
               { id: "employees", label: "কর্মী ও আইডি কার্ড", icon: Users },
               { id: "attendance", label: "হাজিরা ও পে-রোল", icon: CalendarCheck },
               { id: "projects", label: "প্রজেক্ট ও ফ্লোর ট্র্যাকিং", icon: Building2 },
@@ -3630,6 +4546,363 @@ gcloud run deploy rashid-tiles-platform \\
             </div>
           </div>
         )}
+
+        {adminTab === "catalog_cms" && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-2xl font-bold text-white">ওয়েবসাইট ক্যাটালগ ও লাইভ কনটেন্ট কন্ট্রোল (CMS)</h2>
+                <p className="text-xs text-slate-300">
+                  এখান থেকে (অথবা ভয়েস এজেন্টের মাধ্যমে) পাবলিক ক্যাটালগে নতুন ডিজাইন/ছবি আপলোড, কভার স্লাইড, লেখা ও রেট পরিবর্তন করুন।
+                </p>
+              </div>
+              <a
+                href="/catalog"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-2 bg-[#102B4E] hover:bg-[#173B6B] border border-[#D9B66F]/40 text-xs font-bold text-white rounded-lg inline-flex items-center gap-1.5"
+              >
+                <ExternalLink className="w-3.5 h-3.5 text-[#D9B66F]" />
+                <span>পাবলিক ক্যাটালগ দেখুন (/catalog)</span>
+              </a>
+            </div>
+
+            {cmsMsg && (
+              <div className="p-3 bg-emerald-950/70 border border-emerald-500/40 text-emerald-200 text-xs font-semibold rounded-lg">
+                {cmsMsg}
+              </div>
+            )}
+
+            {/* 1. ADD / EDIT CATALOG ITEM */}
+            <div className="surface-multilayer border border-[#D9B66F]/30 rounded-xl p-6 space-y-4">
+              <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                <h3 className="text-base font-bold text-[#D9B66F]">
+                  {editingCatalogId ? `ডিজাইন এডিট করুন (${editingCatalogId})` : "নতুন ডিজাইন ক্যাটালগে যোগ করুন"}
+                </h3>
+                {editingCatalogId && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingCatalogId("");
+                      setCatTitleBn("");
+                      setCatTitleEn("");
+                      setCatSuggestionBn("");
+                    }}
+                    className="text-xs text-slate-300 hover:text-white"
+                  >
+                    নতুন ফর্ম খুলুন
+                  </button>
+                )}
+              </div>
+
+              <form onSubmit={saveCatalogItem} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+                <div>
+                  <label className="block text-slate-300 mb-1">ডিজাইনের নাম (বাংলা) *</label>
+                  <input
+                    type="text"
+                    required
+                    value={catTitleBn}
+                    onChange={e => setCatTitleBn(e.target.value)}
+                    placeholder="যেমন: আধুনিক অ্যান্টি-স্কিড মাস্টার ওয়াশরুম"
+                    className="w-full px-3 py-2 bg-[#091120] border border-white/15 rounded-lg text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-300 mb-1">Title (English)</label>
+                  <input
+                    type="text"
+                    value={catTitleEn}
+                    onChange={e => setCatTitleEn(e.target.value)}
+                    placeholder="Modern Anti-Skid Master Washroom"
+                    className="w-full px-3 py-2 bg-[#091120] border border-white/15 rounded-lg text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-300 mb-1">ক্যাটাগরি (Category)</label>
+                  <select
+                    value={catCategory}
+                    onChange={e => setCatCategory(e.target.value)}
+                    className="w-full px-3 py-2 bg-[#091120] border border-white/15 rounded-lg text-white"
+                  >
+                    <option value="Washroom">Washroom (ওয়াশরুম ও বাথরুম)</option>
+                    <option value="Living/Dining">Living/Dining (ড্রয়িং ও ডাইনিং)</option>
+                    <option value="Kitchen & Balcony">Kitchen & Balcony (কিচেন ও ব্যালকনি)</option>
+                    <option value="Staircase">Staircase (সিঁড়ি ও লবি)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-slate-300 mb-1">রুম / ব্যবহার (Room Type)</label>
+                  <input
+                    type="text"
+                    value={catRoomType}
+                    onChange={e => setCatRoomType(e.target.value)}
+                    placeholder="বাথরুম / ওয়াশরুম"
+                    className="w-full px-3 py-2 bg-[#091120] border border-white/15 rounded-lg text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-300 mb-1">টাইলস সাইজ (Size)</label>
+                  <input
+                    type="text"
+                    value={catTileSize}
+                    onChange={e => setCatTileSize(e.target.value)}
+                    placeholder="600×600 mm / 300×600 mm"
+                    className="w-full px-3 py-2 bg-[#091120] border border-white/15 rounded-lg text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-300 mb-1">ফিনিশ ও গ্রেড (Finish)</label>
+                  <input
+                    type="text"
+                    value={catFinish}
+                    onChange={e => setCatFinish(e.target.value)}
+                    placeholder="Anti-Skid Matte + Glossy Wall"
+                    className="w-full px-3 py-2 bg-[#091120] border border-white/15 rounded-lg text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-300 mb-1">ম্যাটেরিয়াল ব্র্যান্ড/গ্রেড</label>
+                  <input
+                    type="text"
+                    value={catMaterialGrade}
+                    onChange={e => setCatMaterialGrade(e.target.value)}
+                    placeholder="RAK / DBL / Akij Porcelain"
+                    className="w-full px-3 py-2 bg-[#091120] border border-white/15 rounded-lg text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-300 mb-1">আনুমানিক দর (৳ / বর্গফুট)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={catPricePerSqFt}
+                    onChange={e => setCatPricePerSqFt(Math.max(0, Number(e.target.value) || 0))}
+                    className="w-full px-3 py-2 bg-[#091120] border border-white/15 rounded-lg text-white font-mono-tabular"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-300 mb-1">হাই-রেজুলেশন ছবি আপলোড বা পাথ</label>
+                  <div className="flex items-center gap-2">
+                    <label className="px-3 py-2 bg-[#102B4E] hover:bg-[#173B6B] text-white rounded-lg cursor-pointer border border-[#D9B66F]/40 inline-flex items-center gap-1.5 shrink-0">
+                      <ImagePlus className="w-3.5 h-3.5 text-[#D9B66F]" />
+                      <span>{catUploading ? "আপলোড হচ্ছে..." : "ছবি আপলোড"}</span>
+                      <input type="file" accept="image/*" onChange={handleCatalogFileChange} className="hidden" />
+                    </label>
+                    <input
+                      type="text"
+                      value={catImageUrl}
+                      onChange={e => setCatImageUrl(e.target.value)}
+                      className="flex-1 min-w-0 px-2.5 py-2 bg-[#091120] border border-white/15 rounded-lg text-[11px] text-slate-300 font-mono-tabular"
+                    />
+                  </div>
+                </div>
+                <div className="md:col-span-2 lg:col-span-3">
+                  <label className="block text-slate-300 mb-1">বাংলাদেশি আবহাওয়া ও নির্মাণ পরামর্শ (Architectural Suggestion)</label>
+                  <textarea
+                    rows={2}
+                    value={catSuggestionBn}
+                    onChange={e => setCatSuggestionBn(e.target.value)}
+                    placeholder="যেমন: ওয়াশরুমে কখনো গ্লসি ফ্লোর টাইলস ব্যবহার করবেন না — ম্যাট অ্যান্টি-স্কিড ফ্লোর ও ইপক্সি গ্রাউট ব্যবহার করুন।"
+                    className="w-full px-3 py-2 bg-[#091120] border border-white/15 rounded-lg text-white"
+                  />
+                </div>
+                <div className="md:col-span-2 lg:col-span-3 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    {catImageUrl && (
+                      <img src={catImageUrl} alt="Preview" className="w-16 h-12 object-cover rounded border border-[#C49336]/50" />
+                    )}
+                    <label className="inline-flex items-center gap-2 cursor-pointer text-slate-300">
+                      <input
+                        type="checkbox"
+                        checked={catFeatured}
+                        onChange={e => setCatFeatured(e.target.checked)}
+                        className="accent-[#C49336]"
+                      />
+                      <span>হোমপেজে হাইলাইট করুন (Featured)</span>
+                    </label>
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={cmsSaving || catUploading}
+                    className="px-5 py-2.5 bg-[#C49336] hover:bg-[#D9B66F] disabled:opacity-50 text-[#090E1A] font-bold rounded-lg"
+                  >
+                    {editingCatalogId ? "ডিজাইন আপডেট করুন" : "ক্যাটালগে প্রকাশ করুন"}
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            {/* 2. EXISTING CATALOG LIST */}
+            <div className="surface-multilayer border border-white/10 rounded-xl p-6 space-y-4">
+              <h3 className="text-base font-bold text-white">প্রকাশিত ক্যাটালগ ডিজাইন ({(adminDb.catalog || []).length}টি)</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {(adminDb.catalog || []).map((item: any) => (
+                  <div key={item.id} className="bg-[#091120] border border-white/10 rounded-xl overflow-hidden flex flex-col">
+                    <div className="relative h-40 bg-black">
+                      <img src={item.imageUrl} alt={item.titleBn} className="w-full h-full object-cover" />
+                      <span className="absolute top-2 left-2 px-2 py-0.5 text-[10px] font-bold bg-[#091120]/90 text-[#D9B66F] border border-[#D9B66F]/40 rounded">
+                        {item.id} · {item.category}
+                      </span>
+                    </div>
+                    <div className="p-4 flex-1 flex flex-col justify-between gap-3 text-xs">
+                      <div className="space-y-1">
+                        <div className="font-bold text-white">{item.titleBn}</div>
+                        <div className="text-slate-400">{item.tileSize} · ৳{item.pricePerSqFt}/বর্গফুট</div>
+                        <p className="text-[11px] text-slate-300 line-clamp-2">{item.suggestionBn}</p>
+                      </div>
+                      <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
+                        <button
+                          type="button"
+                          onClick={() => editCatalogItem(item)}
+                          className="px-2.5 py-1 bg-[#102B4E] hover:bg-[#173B6B] text-white rounded inline-flex items-center gap-1"
+                        >
+                          <Edit3 className="w-3 h-3 text-[#D9B66F]" />
+                          <span>এডিট</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => deleteCatalogItem(item.id)}
+                          className="px-2.5 py-1 bg-red-950/70 hover:bg-red-900 text-red-200 rounded inline-flex items-center gap-1"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                          <span>মুছুন</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* 3. WEBSITE TEXTS + COVER SHOWCASE SLIDES + SERVICE RATES */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <form onSubmit={saveSiteTexts} className="surface-multilayer border border-white/10 rounded-xl p-6 space-y-3 text-xs">
+                <h3 className="text-base font-bold text-[#D9B66F]">হোমপেজ ও নীতিমালা কনটেন্ট এডিট</h3>
+                <div>
+                  <label className="block text-slate-300 mb-1">হিরো শিরোনাম (বাংলা)</label>
+                  <input
+                    type="text"
+                    value={cmsHeroTitleBn}
+                    onChange={e => setCmsHeroTitleBn(e.target.value)}
+                    className="w-full px-3 py-2 bg-[#091120] border border-white/15 rounded-lg text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-300 mb-1">ট্যাগলাইন</label>
+                  <input
+                    type="text"
+                    value={cmsHeroTaglineBn}
+                    onChange={e => setCmsHeroTaglineBn(e.target.value)}
+                    className="w-full px-3 py-2 bg-[#091120] border border-white/15 rounded-lg text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-300 mb-1">আমাদের অঙ্গীকার / সততা শিরোনাম</label>
+                  <input
+                    type="text"
+                    value={cmsEthosHeadlineBn}
+                    onChange={e => setCmsEthosHeadlineBn(e.target.value)}
+                    className="w-full px-3 py-2 bg-[#091120] border border-white/15 rounded-lg text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-300 mb-1">বিস্তারিত বার্তা</label>
+                  <textarea
+                    rows={3}
+                    value={cmsEthosBodyBn}
+                    onChange={e => setCmsEthosBodyBn(e.target.value)}
+                    className="w-full px-3 py-2 bg-[#091120] border border-white/15 rounded-lg text-white"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={cmsSaving}
+                  className="px-4 py-2 bg-[#C49336] hover:bg-[#D9B66F] text-[#090E1A] font-bold rounded-lg"
+                >
+                  ওয়েবসাইট লেখা সংরক্ষণ করুন
+                </button>
+              </form>
+
+              <div className="surface-multilayer border border-white/10 rounded-xl p-6 space-y-4 text-xs">
+                <h3 className="text-base font-bold text-[#D9B66F]">কভার শোকেস ছবি ও সার্ভিস রেট</h3>
+
+                <form onSubmit={addCoverShowcaseSlide} className="space-y-2.5 bg-[#091120] p-3.5 rounded-lg border border-white/10">
+                  <div className="font-semibold text-white">হোমপেজ কভার ভিডিও রিল-এ নতুন ছবি যুক্ত করুন</div>
+                  <div className="flex items-center gap-2">
+                    <label className="px-3 py-1.5 bg-[#102B4E] hover:bg-[#173B6B] text-white rounded cursor-pointer border border-[#D9B66F]/40 inline-flex items-center gap-1.5">
+                      <ImagePlus className="w-3.5 h-3.5 text-[#D9B66F]" />
+                      <span>{slideUploading ? "আপলোড হচ্ছে..." : "ছবি নির্বাচন"}</span>
+                      <input type="file" accept="image/*" onChange={handleSlideFileChange} className="hidden" />
+                    </label>
+                    {newSlideSrc && (
+                      <img src={newSlideSrc} alt="New Slide" className="w-12 h-9 object-cover rounded border border-[#C49336]" />
+                    )}
+                  </div>
+                  <input
+                    type="text"
+                    required
+                    value={newSlideTitleBn}
+                    onChange={e => setNewSlideTitleBn(e.target.value)}
+                    placeholder="স্লাইড শিরোনাম (যেমন: ফরিদপুর টাওয়ার ফ্লোরিং)"
+                    className="w-full px-2.5 py-1.5 bg-[#0E182B] border border-white/15 rounded text-white"
+                  />
+                  <input
+                    type="text"
+                    value={newSlideCaptionBn}
+                    onChange={e => setNewSlideCaptionBn(e.target.value)}
+                    placeholder="সংক্ষিপ্ত ক্যাপশন..."
+                    className="w-full px-2.5 py-1.5 bg-[#0E182B] border border-white/15 rounded text-white"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!newSlideSrc || cmsSaving}
+                    className="px-3.5 py-1.5 bg-[#C49336] disabled:opacity-50 text-[#090E1A] font-bold rounded"
+                  >
+                    কভারে যোগ করুন
+                  </button>
+                </form>
+
+                <div className="space-y-1.5 max-h-36 overflow-y-auto">
+                  {(adminDb.siteContent?.reelScenes || REEL_SCENES).map((sc: any, i: number) => (
+                    <div key={i} className="flex items-center justify-between gap-2 bg-[#091120] px-2.5 py-1.5 rounded border border-white/5">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <img src={sc.src} alt="" className="w-8 h-6 object-cover rounded shrink-0" />
+                        <span className="truncate text-slate-200">{sc.titleBn}</span>
+                      </div>
+                      <button type="button" onClick={() => removeCoverSlide(i)} className="text-red-300 hover:text-red-200">
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="border-t border-white/10 pt-3 space-y-2">
+                  <div className="font-semibold text-white">লাইভ রেট কার্ড আপডেট (৳ / বর্গফুট)</div>
+                  {(adminDb.rates || []).map((r: any) => (
+                    <div key={r.category} className="flex items-center justify-between gap-2 bg-[#091120] p-2 rounded border border-white/5">
+                      <span className="text-slate-200 truncate">{r.category}</span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <input
+                          type="number"
+                          value={rateDrafts[r.category] ?? r.rate}
+                          onChange={e => setRateDrafts(prev => ({ ...prev, [r.category]: Number(e.target.value) || 0 }))}
+                          className="w-20 px-2 py-1 bg-[#0E182B] border border-white/15 rounded text-white font-mono-tabular text-right"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => saveServiceRate(r.category)}
+                          className="px-2.5 py-1 bg-[#C49336] text-[#090E1A] font-bold rounded"
+                        >
+                          সেভ
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </main>
 
       {/* FLOATING REAL-TIME BENGALI VOICE AGENT DOCK ("রশিদ ভাই") */}
@@ -3726,7 +4999,7 @@ gcloud run deploy rashid-tiles-platform \\
           <div className="px-3.5 pb-2 flex flex-wrap gap-1.5">
             {[
               "আজকের কাজের রিপোর্ট তৈরি করো",
-              "প্রজেক্ট ওভারভিউ দেখাও",
+              "ক্যাটালগ ও সাইট সিএমএস খোলো",
               "এই পেজটা PDF এক্সপোর্ট করো"
             ].map(cmd => (
               <button
@@ -3740,6 +5013,18 @@ gcloud run deploy rashid-tiles-platform \\
             ))}
           </div>
 
+          {pendingVoiceImageUrl && (
+            <div className="mx-3 mb-2 p-2 rounded-lg bg-[#102B4E]/80 border border-[#D9B66F]/50 flex items-center justify-between gap-2 text-[11px]">
+              <div className="flex items-center gap-2 min-w-0">
+                <img src={pendingVoiceImageUrl} alt="Attached" className="w-9 h-7 object-cover rounded border border-[#C49336]" />
+                <span className="text-[#D9B66F] font-semibold truncate">ছবি প্রস্তুত — এজেন্টকে নির্দেশ দিন</span>
+              </div>
+              <button type="button" onClick={() => setPendingVoiceImageUrl("")} className="text-slate-300 hover:text-white">
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
           <div className="p-3 border-t border-white/10 bg-[#070D19] space-y-2">
             <div className="flex items-center justify-between text-[11px] text-slate-400">
               <label className="inline-flex items-center gap-1.5 cursor-pointer">
@@ -3750,6 +5035,12 @@ gcloud run deploy rashid-tiles-platform \\
                   className="accent-[#C49336]"
                 />
                 <span>উত্তর শেষে স্বয়ংক্রিয় মাইক চালু রাখুন</span>
+              </label>
+
+              <label className="inline-flex items-center gap-1 cursor-pointer text-[#D9B66F] hover:text-white font-semibold">
+                <ImagePlus className="w-3.5 h-3.5" />
+                <span>{voiceImageUploading ? "আপলোড হচ্ছে..." : "ছবি যুক্ত করুন"}</span>
+                <input type="file" accept="image/*" onChange={handleVoiceImageSelect} className="hidden" />
               </label>
             </div>
             <div className="flex items-center gap-2">

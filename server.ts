@@ -23,6 +23,12 @@ app.use((_req, res, next) => {
 });
 app.use(express.json({ limit: "25mb" }));
 
+const UPLOADS_DIR = path.resolve(__dirname, "uploads");
+if (!fs.existsSync(UPLOADS_DIR)) {
+  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+}
+app.use("/uploads", express.static(UPLOADS_DIR, { maxAge: "7d" }));
+
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
   httpOptions: {
@@ -256,7 +262,176 @@ const defaultDb = {
     { slug: "rgt-progress", target: "/p/PRJ-001", label: "Rashid Grand Tower Live Progress", createdAt: "2026-12-09" },
     { slug: "karim-quote", target: "/q/QT-001", label: "Karim Plaza Official Quote", createdAt: "2026-12-05" },
     { slug: "owner-card", target: "/rashid", label: "Md. Rashid Ahmed Digital Card", createdAt: "2026-12-10" }
-  ]
+  ],
+  catalog: [
+    {
+      id: "CAT-001",
+      titleBn: "লাক্সারি ওয়াশরুম ম্যাট ফ্লোর ও ক্যালকাটা মার্বেল ওয়াল",
+      titleEn: "Luxury Washroom Anti-Skid Floor & Marble-Vein Wall",
+      category: "Washroom",
+      roomType: "বাথরুম ও ওয়াশরুম",
+      tileSize: "Floor 300×300 / Wall 300×600 mm",
+      finish: "Anti-Skid Matte + Glossy Wall",
+      pricePerSqFt: 165,
+      materialGrade: "RAK / DBL / Akij Ceramic & Porcelain",
+      suggestionBn: "বাংলাদেশের আর্দ্র আবহাওয়া ও সাবান-পানির পিচ্ছিলতা এড়াতে বাথরুমের মেঝেতে অবশ্যই ম্যাট/অ্যান্টি-স্কিড টাইলস, দেয়ালে ১২×২৪ গ্লসি মার্বেল-ভেইন টাইলস, এবং লিকেজ রোধে ইপক্সি গ্রাউট ও ১/২ ইঞ্চি ড্রেইনেজ স্লোপ ব্যবহার করা সবচেয়ে উত্তম।",
+      suggestionEn: "Use matte anti-skid floor tiles for wet grip, 12x24 glossy marble-vein wall tiles for easy cleaning, and epoxy grout with 0.5-inch drainage slope.",
+      imageUrl: "/src/assets/images/bd_washroom_luxury_1796919853605.jpg",
+      featured: true,
+      createdAt: "2026-12-10"
+    },
+    {
+      id: "CAT-002",
+      titleBn: "ড্রয়িং ও ডাইনিং ৩২×৩২ মিরর-পলিশ পোরসিলিন + গ্রানাইট বর্ডার",
+      titleEn: "Drawing & Dining Large Mirror-Polish Porcelain with Granite Border",
+      category: "Living",
+      roomType: "ড্রয়িং ও ডাইনিং রুম",
+      tileSize: "800×800 mm (32\"×32\")",
+      finish: "Mirror-Polish Porcelain",
+      pricePerSqFt: 240,
+      materialGrade: "800×800 Double-Charge Porcelain + Black Galaxy Strip",
+      suggestionBn: "বাংলাদেশের বহুতল অ্যাপার্টমেন্টের ড্রয়িং-ডাইনিং বড় ও আলোকিত দেখাতে আইভরি বা ক্রিম ৩২×৩২ মিরর-পলিশ পোরসিলিনের সাথে চারপাশে ৩ ইঞ্চি কালো গ্রানাইট বর্ডার দিলে ঘর অত্যন্ত অভিজাত দেখায় এবং জোড়া কম থাকায় ধুলো জমে না।",
+      suggestionEn: "800x800 ivory porcelain framed with a slim Black Galaxy granite border visually expands living rooms and minimizes grout joints.",
+      imageUrl: "/src/assets/images/bd_living_porcelain_1796919853120.jpg",
+      featured: true,
+      createdAt: "2026-12-10"
+    },
+    {
+      id: "CAT-003",
+      titleBn: "মডার্ন কিচেন সাবওয়ে ওয়াল, গ্রানাইট স্ল্যাব ও উড-প্ল্যাঙ্ক বারান্দা",
+      titleEn: "Modern Kitchen Subway Tile, Black Granite Top & Wood-Plank Balcony",
+      category: "Kitchen",
+      roomType: "কিচেন ও ব্যালকনি",
+      tileSize: "200×1200 Plank / 100×200 Subway",
+      finish: "Wood-Grain Anti-Slip + Polished Granite",
+      pricePerSqFt: 210,
+      materialGrade: "Heavy-Duty Porcelain Wood Plank + Indian Black Granite",
+      suggestionBn: "বাংলাদেশি রান্নাঘরের তেল-মসলা সহজে পরিষ্কার করতে কাউন্টারটপে ব্ল্যাক গ্যালাক্সি গ্রানাইট এবং দেয়ালে গ্লসি সাবওয়ে টাইলস, আর লাগোয়া বারান্দা/মেঝেতে বর্ষার পানি থেকে পিছলানো রোধে উড-প্ল্যাঙ্ক অ্যান্টি-স্লিপ টাইলস সেরা পছন্দ।",
+      suggestionEn: "Pair stain-proof Black Galaxy granite counters and glossy backsplash tiles with monsoon-safe anti-slip wood-plank veranda flooring.",
+      imageUrl: "/src/assets/images/bd_balcony_wood_tile_1796919852740.jpg",
+      featured: true,
+      createdAt: "2026-12-10"
+    },
+    {
+      id: "CAT-004",
+      titleBn: "বহুতল ভবনের সিঁড়িতে ব্ল্যাক গ্রানাইট ও ডাবল নজিং ফিনিশ",
+      titleEn: "Multi-Storey Staircase Polished Granite & Anti-Slip Nosing",
+      category: "Staircase",
+      roomType: "সিঁড়ি ও মেইন এন্ট্রি",
+      tileSize: "18mm Custom Cut Slab",
+      finish: "Polished + Double Anti-Slip Grooves",
+      pricePerSqFt: 520,
+      materialGrade: "18mm Indian Black / Tan Brown Granite",
+      suggestionBn: "বহুতল ভবনের সিঁড়িতে টাইলস ভেঙে যাওয়ার ঝুঁকি থাকে—তাই ১৮মিমি গ্রানাইট স্ল্যাবের সামনের ধাপে ডাবল অ্যান্টি-স্লিপ খাঁজ (গ্রুভ) ও রাউন্ড নজিং করলে ৫০ বছরেও ক্ষয় হয় না এবং বর্ষাকালে নিরাপদ থাকে।",
+      suggestionEn: "18mm granite treads with double anti-slip grooves and bullnose edges resist heavy foot traffic and monsoon moisture safely.",
+      imageUrl: "/src/assets/images/bd_granite_staircase_work_1796910571052.jpg",
+      featured: true,
+      createdAt: "2026-12-10"
+    },
+    {
+      id: "CAT-005",
+      titleBn: "কমপ্যাক্ট ফ্যামিলি বাথরুম সিরামিক ওয়াল ও ন্যাচারাল টোন",
+      titleEn: "Family Bathroom Glossy Ceramic Wall & Warm Neutral Palette",
+      category: "Washroom",
+      roomType: "গেস্ট ও ফ্যামিলি বাথরুম",
+      tileSize: "300×450 / 300×600 mm",
+      finish: "Glossy Ceramic + Satin Floor",
+      pricePerSqFt: 145,
+      materialGrade: "Akij / Great Wall Moisture-Proof Ceramic",
+      suggestionBn: "ছোট বা মাঝারি বাংলাদেশি বাথরুমে ৭ ফুট উচ্চতা পর্যন্ত হালকা সাদা বা ক্রিম রঙের ওয়াল টাইলস ব্যবহার করলে জায়গা প্রশস্ত দেখায় ও দেয়ালে ড্যাম্প (নোনা) ধরে না।",
+      suggestionEn: "Cladding walls up to 7 feet in light warm ceramic tiles prevents dampness in Bangladesh apartments and brightens compact washrooms.",
+      imageUrl: "/src/assets/images/ceramic_wall_bathroom_1796910160681.jpg",
+      featured: false,
+      createdAt: "2026-12-10"
+    },
+    {
+      id: "CAT-006",
+      titleBn: "ইতালিয়ান মার্বেল ও ডায়মন্ড পলিশ রিসেপশন লবি",
+      titleEn: "Imported Italian Marble & Diamond-Polished Lobby",
+      category: "Living",
+      roomType: "রিসেপশন লবি ও ডুপ্লেক্স",
+      tileSize: "Full Custom Marble Slabs",
+      finish: "7-Stage Diamond Mirror Polish",
+      pricePerSqFt: 540,
+      materialGrade: "Imported Statuario / Beige Marble Slab",
+      suggestionBn: "বাণিজ্যিক ভবন ও ডুপ্লেক্স বাড়ির নিচতলার লবিতে হোয়াইট সিমেন্ট ও অ্যারাল্ডাইট এপক্সি দিয়ে মার্বেল বসিয়ে ৭-ধাপের ডায়মন্ড পলিশিং করলে প্রাকৃতিক শাইন দীর্ঘদিন অটুট থাকে।",
+      suggestionEn: "Lay marble slabs with white cement and epoxy backing followed by 7-stage diamond floor polishing for timeless luster.",
+      imageUrl: "/src/assets/images/luxury_marble_flooring_1796910159214.jpg",
+      featured: true,
+      createdAt: "2026-12-10"
+    },
+    {
+      id: "CAT-007",
+      titleBn: "২৪×২৪ বেডরুম ও কমার্শিয়াল হেভি-ডিউটি পোরসিলিন",
+      titleEn: "24×24 Bedroom & Commercial Heavy-Duty Porcelain",
+      category: "Living",
+      roomType: "বেডরুম ও অফিস ফ্লোর",
+      tileSize: "600×600 mm (24\"×24\")",
+      finish: "Double-Charge Glossy / Satin",
+      pricePerSqFt: 180,
+      materialGrade: "DBL / RAK Double-Charge Porcelain",
+      suggestionBn: "বেডরুম ও অফিস ফ্লোরের জন্য ২৪×২৪ ডাবল-চার্জ পোরসিলিন সবচেয়ে সাশ্রয়ী ও টেকসই; সাইট অ্যাডহেসিভ ও ২মিমি স্পেসার দিয়ে বসালে তাপমাত্রার পরিবর্তনেও টাইলস ফুলে ওঠে না।",
+      suggestionEn: "24x24 double-charge porcelain laid with tile adhesive and 2mm spacers prevents tile pop-up during seasonal temperature shifts.",
+      imageUrl: "/src/assets/images/bd_tile_installation_1796910161521.jpg",
+      featured: false,
+      createdAt: "2026-12-10"
+    },
+    {
+      id: "CAT-008",
+      titleBn: "ওয়াটারপ্রুফ ইপক্সি গ্রাউট ও লেজার-লেভেল স্পেসার ফিনিশিং",
+      titleEn: "Waterproof Epoxy Grouting & Laser-Level Joint Finishing",
+      category: "Washroom",
+      roomType: "যেকোনো টাইলস জয়েন্ট",
+      tileSize: "2mm / 3mm Precision Joint",
+      finish: "Stain-Proof & Anti-Fungal",
+      pricePerSqFt: 75,
+      materialGrade: "2-Component Epoxy Grout + Leveling Clips",
+      suggestionBn: "সাধারণ সাদা সিমেন্ট কয়েক মাসে কালো হয়ে যায়—বিশেষ করে বাথরুম, কিচেন ও ডাইনিং মেঝেতে ম্যাচিং কালারের ইপক্সি গ্রাউট ব্যবহার করলে কখনো ছত্রাক পড়ে না বা পানি নিচে যায় না।",
+      suggestionEn: "Epoxy grout resists stains, mold, and seepage far better than regular white cement, especially in washrooms and kitchens.",
+      imageUrl: "/src/assets/images/bd_floor_grouting_work_1796910569804.jpg",
+      featured: false,
+      createdAt: "2026-12-10"
+    }
+  ],
+  siteContent: {
+    heroTitleBn: "রশিদ টাইলস অ্যান্ড ফ্লোরিং সলিউশনস",
+    heroTitleEn: "Rashid Tiles & Flooring Solutions",
+    heroTaglineBn: "অম্বিকাপুর, ফরিদপুর · ডিজাইন • নির্মাণ • স্থায়িত্ব",
+    ethosHeadlineBn: "আমাদের কাজ, আমাদের সততাই আমাদের একমাত্র ভরসা",
+    ethosBodyBn: "একটি ভবনের মেঝে ও দেয়াল শুধু সৌন্দর্য নয়—এটি সারা জীবনের স্থায়িত্বের প্রতীক। তাই প্রতিটি বর্গফুটের কাজে আমরা কোনো গোপনীয়তা বা আপস করি না। মিস্ত্রি, সুপারভাইজার থেকে শুরু করে চূড়ান্ত বিল পর্যন্ত প্রতিটি ধাপে স্বচ্ছতাই আমাদের প্রকৃত মূলধন।",
+    reelScenes: [
+      {
+        src: "/src/assets/images/bd_tile_installation_1796910161521.jpg",
+        titleBn: "০১. বাংলাদেশের বহুতল ভবনে সিরামিক টাইলস স্থাপন",
+        titleEn: "01. Ceramic Floor Tile Installation in Bangladesh",
+        captionBn: "লেজার লেভেল ও স্পেসার দিয়ে বহুতল ভবনের ফ্লোরে দক্ষ কারিগরদের নিখুঁত সিরামিক টাইলস ফিটিং।"
+      },
+      {
+        src: "/src/assets/images/bd_floor_grouting_work_1796910569804.jpg",
+        titleBn: "০২. ইপক্সি গ্রাউটিং ও জয়েন্ট ফিনিশিং",
+        titleEn: "02. Precision Floor Grouting & Leveling",
+        captionBn: "নতুন লাগানো গ্লসি পোরসিলিন টাইলসে দীর্ঘস্থায়ী ইপক্সি গ্রাউট ও সমতল ফিনিশিংয়ের কাজ।"
+      },
+      {
+        src: "/src/assets/images/bd_granite_staircase_work_1796910571052.jpg",
+        titleBn: "০৩. সিঁড়িতে গ্রানাইট স্ল্যাব ও রাইজার ফিটিং",
+        titleEn: "03. Granite Staircase Cladding Work",
+        captionBn: "বহুতল ভবনের সিঁড়িতে পালিশ করা কালো ও সোনালি গ্রানাইট ধাপ ও নজিং স্থাপন।"
+      },
+      {
+        src: "/src/assets/images/luxury_marble_flooring_1796910159214.jpg",
+        titleBn: "০৪. লাক্সারি মার্বেল ও গ্রানাইট লবি ফিনিশিং",
+        titleEn: "04. Luxury Marble & Granite Lobby",
+        captionBn: "মিরর-পলিশ ইম্পোর্টেড মার্বেল ও গ্রানাইট বর্ডার ইনলেসহ রিসেপশন ফ্লোরিং।"
+      },
+      {
+        src: "/src/assets/images/ceramic_wall_bathroom_1796910160681.jpg",
+        titleBn: "০৫. কিচেন ও বাথরুম ওয়াল টাইলস ফিনিশিং",
+        titleEn: "05. Kitchen & Bathroom Wall Finishing",
+        captionBn: "নিখুঁত গ্রাউট লাইন এবং ডার্ক গ্রানাইট কাউন্টারটপসহ আধুনিক অভ্যন্তরীণ কাজ।"
+      }
+    ]
+  }
 };
 
 function getDb() {
@@ -289,6 +464,14 @@ function getDb() {
       }
       if (!parsed.shortLinks) {
         parsed.shortLinks = defaultDb.shortLinks;
+        modified = true;
+      }
+      if (!Array.isArray(parsed.catalog) || parsed.catalog.length === 0) {
+        parsed.catalog = defaultDb.catalog;
+        modified = true;
+      }
+      if (!parsed.siteContent) {
+        parsed.siteContent = defaultDb.siteContent;
         modified = true;
       }
       if (Array.isArray(parsed.users)) {
@@ -509,6 +692,7 @@ app.get("/robots.txt", (req, res) => {
 `User-agent: *
 Allow: /
 Allow: /services
+Allow: /catalog
 Allow: /projects
 Allow: /quote
 Allow: /contact
@@ -529,7 +713,7 @@ app.get("/sitemap.xml", (req, res) => {
   const host = req.headers["x-forwarded-host"] || req.headers.host || "localhost:3000";
   const baseUrl = process.env.APP_URL && process.env.APP_URL !== "MY_APP_URL" ? process.env.APP_URL.replace(/\/+$/, "") : `${proto}://${host}`;
   const today = new Date().toISOString().split("T")[0];
-  const urls = ["/", "/services", "/projects", "/quote", "/contact", "/rashid", "/owner.html"];
+  const urls = ["/", "/catalog", "/services", "/projects", "/quote", "/contact", "/rashid", "/owner.html"];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls
@@ -580,6 +764,8 @@ app.get("/api/public", (req, res) => {
     rates: db.rates || [],
     shortLinks: db.shortLinks || [],
     ownerProfile: db.ownerProfile || defaultDb.ownerProfile,
+    catalog: db.catalog || defaultDb.catalog,
+    siteContent: db.siteContent || defaultDb.siteContent,
   });
 });
 
@@ -750,7 +936,158 @@ app.get("/api/admin/db", requireAuth, (req, res) => {
     shortLinks: db.shortLinks || [],
     ownerProfile: db.ownerProfile || defaultDb.ownerProfile,
     customAdminSlug: db.customAdminSlug || "rt-admin",
+    catalog: db.catalog || defaultDb.catalog,
+    siteContent: db.siteContent || defaultDb.siteContent,
   });
+});
+
+// ==========================================
+// ADMIN MEDIA UPLOAD, CATALOG & SITE CMS ENDPOINTS
+// ==========================================
+app.post("/api/admin/upload-media", requireAuth, (req, res) => {
+  const user = (req as any).authUser;
+  if (!["Owner", "Manager", "Project Supervisor"].includes(user.role)) {
+    return res.status(403).json({ error: "Permission denied" });
+  }
+  try {
+    const { dataUrl, fileName = "design" } = req.body || {};
+    const match = /^data:(image\/(?:png|jpeg|jpg|webp));base64,(.+)$/i.exec(String(dataUrl || ""));
+    if (!match) {
+      return res.status(400).json({ error: "সঠিক PNG, JPG বা WEBP ছবি নির্বাচন করুন।" });
+    }
+    const mime = match[1].toLowerCase();
+    const ext = mime.includes("png") ? "png" : mime.includes("webp") ? "webp" : "jpg";
+    const buf = Buffer.from(match[2], "base64");
+    if (buf.length > 15 * 1024 * 1024) {
+      return res.status(400).json({ error: "ছবির সাইজ ১৫ MB এর কম হতে হবে।" });
+    }
+    const safeName = String(fileName).replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 32) || "media";
+    const outFile = `${safeName}_${Date.now()}.${ext}`;
+    fs.writeFileSync(path.join(UPLOADS_DIR, outFile), buf);
+    const url = `/uploads/${outFile}`;
+    res.json({ success: true, url });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message || "Media upload failed" });
+  }
+});
+
+app.post("/api/admin/catalog", requireAuth, (req, res) => {
+  const user = (req as any).authUser;
+  if (!["Owner", "Manager"].includes(user.role)) {
+    return res.status(403).json({ error: "Permission denied" });
+  }
+  const body = req.body || {};
+  const db = getDb();
+  const existingIdx = (db.catalog || []).findIndex((c: any) => body.id && c.id === body.id);
+  const item = {
+    id: body.id || `CAT-${String((db.catalog?.length || 0) + 1).padStart(3, "0")}-${Date.now().toString().slice(-3)}`,
+    titleBn: String(body.titleBn || "নতুন টাইলস ডিজাইন"),
+    titleEn: String(body.titleEn || body.titleBn || "Custom Tile Design"),
+    category: String(body.category || "Washroom"),
+    roomType: String(body.roomType || "বাথরুম ও ওয়াশরুম"),
+    tileSize: String(body.tileSize || "600×600 mm"),
+    finish: String(body.finish || "Premium Finish"),
+    pricePerSqFt: Math.max(0, Number(body.pricePerSqFt) || 180),
+    materialGrade: String(body.materialGrade || "RAK / DBL / Akij Porcelain"),
+    suggestionBn: String(body.suggestionBn || "বাংলাদেশের আবহাওয়ায় টেকসই ও নিখুঁত ফিনিশিংয়ের জন্য ইপক্সি গ্রাউট ও লেজার লেভেল ফিটিং সুপারিশকৃত।"),
+    suggestionEn: String(body.suggestionEn || "Laser-leveled installation with epoxy grout recommended."),
+    imageUrl: String(body.imageUrl || "/src/assets/images/bd_washroom_luxury_1796919853605.jpg"),
+    featured: Boolean(body.featured),
+    createdAt: body.createdAt || new Date().toISOString().split("T")[0],
+  };
+
+  if (existingIdx >= 0) {
+    db.catalog[existingIdx] = { ...db.catalog[existingIdx], ...item };
+  } else {
+    db.catalog = [item, ...(db.catalog || [])];
+  }
+  db.auditLogs = [
+    {
+      id: `AUD-${Date.now()}`,
+      timestamp: new Date().toISOString().replace("T", " ").slice(0, 19),
+      user: user.name,
+      role: user.role,
+      action: existingIdx >= 0 ? "Updated Catalog Item" : "Added Catalog Item",
+      details: `${item.id}: ${item.titleBn}`,
+    },
+    ...(db.auditLogs || []).slice(0, 99),
+  ];
+  saveDb(db);
+  res.json({ success: true, item, catalog: db.catalog });
+});
+
+app.delete("/api/admin/catalog/:id", requireAuth, (req, res) => {
+  const user = (req as any).authUser;
+  if (!["Owner", "Manager"].includes(user.role)) {
+    return res.status(403).json({ error: "Permission denied" });
+  }
+  const db = getDb();
+  const targetId = String(req.params.id);
+  db.catalog = (db.catalog || []).filter((c: any) => c.id !== targetId);
+  db.auditLogs = [
+    {
+      id: `AUD-${Date.now()}`,
+      timestamp: new Date().toISOString().replace("T", " ").slice(0, 19),
+      user: user.name,
+      role: user.role,
+      action: "Deleted Catalog Item",
+      details: targetId,
+    },
+    ...(db.auditLogs || []).slice(0, 99),
+  ];
+  saveDb(db);
+  res.json({ success: true, catalog: db.catalog });
+});
+
+app.post("/api/admin/site-content", requireAuth, (req, res) => {
+  const user = (req as any).authUser;
+  if (!["Owner", "Manager"].includes(user.role)) {
+    return res.status(403).json({ error: "Permission denied" });
+  }
+  const db = getDb();
+  const { heroTitleBn, heroTitleEn, heroTaglineBn, ethosHeadlineBn, ethosBodyBn, reelScenes } = req.body || {};
+  db.siteContent = {
+    ...(db.siteContent || defaultDb.siteContent),
+    ...(heroTitleBn !== undefined ? { heroTitleBn: String(heroTitleBn) } : {}),
+    ...(heroTitleEn !== undefined ? { heroTitleEn: String(heroTitleEn) } : {}),
+    ...(heroTaglineBn !== undefined ? { heroTaglineBn: String(heroTaglineBn) } : {}),
+    ...(ethosHeadlineBn !== undefined ? { ethosHeadlineBn: String(ethosHeadlineBn) } : {}),
+    ...(ethosBodyBn !== undefined ? { ethosBodyBn: String(ethosBodyBn) } : {}),
+    ...(Array.isArray(reelScenes) && reelScenes.length > 0 ? { reelScenes } : {}),
+  };
+  db.auditLogs = [
+    {
+      id: `AUD-${Date.now()}`,
+      timestamp: new Date().toISOString().replace("T", " ").slice(0, 19),
+      user: user.name,
+      role: user.role,
+      action: "Updated Website Content / Media",
+      details: "Updated hero, ethos, or cover scenes",
+    },
+    ...(db.auditLogs || []).slice(0, 99),
+  ];
+  saveDb(db);
+  res.json({ success: true, siteContent: db.siteContent });
+});
+
+app.post("/api/admin/rates", requireAuth, (req, res) => {
+  const user = (req as any).authUser;
+  if (!["Owner", "Manager"].includes(user.role)) {
+    return res.status(403).json({ error: "Permission denied" });
+  }
+  const { category, rate } = req.body || {};
+  if (!category || rate === undefined) {
+    return res.status(400).json({ error: "Category and rate required" });
+  }
+  const db = getDb();
+  const idx = (db.rates || []).findIndex((r: any) => r.category.toLowerCase() === String(category).toLowerCase());
+  if (idx >= 0) {
+    db.rates[idx].rate = Math.max(0, Number(rate) || 0);
+  } else {
+    db.rates.push({ category: String(category), unit: "Sq. Ft.", rate: Math.max(0, Number(rate) || 0), materialIncluded: false });
+  }
+  saveDb(db);
+  res.json({ success: true, rates: db.rates });
 });
 
 app.post("/api/admin/owner-profile", requireAuth, (req, res) => {
@@ -864,6 +1201,7 @@ async function generateTextWithFallback(params: {
         model,
         contents: params.contents,
         config: {
+          abortSignal: AbortSignal.timeout(18000),
           systemInstruction: params.systemInstruction,
           ...(params.tools ? { tools: params.tools } : {}),
         },
@@ -871,7 +1209,14 @@ async function generateTextWithFallback(params: {
     } catch (err: any) {
       lastError = err;
       const msg = String(err?.message || err || "");
-      const isTransient = msg.includes("503") || msg.includes("UNAVAILABLE") || msg.includes("429");
+      const isTransient =
+        msg.includes("503") ||
+        msg.includes("UNAVAILABLE") ||
+        msg.includes("429") ||
+        msg.includes("Timeout") ||
+        msg.includes("AbortError") ||
+        err?.name === "TimeoutError" ||
+        err?.name === "AbortError";
       if (!isTransient) throw err;
     }
   }
@@ -938,7 +1283,7 @@ const voiceAgentTools: FunctionDeclaration[] = [
       properties: {
         tab: {
           type: Type.STRING,
-          description: "Target tab ID: 'overview', 'employees', 'attendance', 'projects', 'reports', 'quotations', 'accounts', 'documents', 'urls', 'owner'",
+          description: "Target tab ID: 'overview', 'catalog_cms', 'employees', 'attendance', 'projects', 'reports', 'quotations', 'accounts', 'documents', 'urls', 'owner'",
         },
       },
       required: ["tab"],
@@ -1039,6 +1384,78 @@ const voiceAgentTools: FunctionDeclaration[] = [
       required: ["section"],
     },
   },
+  {
+    name: "add_or_update_catalog_item",
+    description: "Add a new high-resolution design or update an existing design in the public Catalog (e.g. Washroom, Living, Kitchen, Staircase) with Bangladeshi context suggestions. If an uploaded image URL was provided in context, use it.",
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        id: { type: Type.STRING, description: "Optional existing catalog ID like CAT-001 to update; omit to add a new item" },
+        titleBn: { type: Type.STRING, description: "Bengali design title" },
+        titleEn: { type: Type.STRING, description: "English design title" },
+        category: { type: Type.STRING, description: "Must be one of: 'Washroom', 'Living', 'Kitchen', 'Staircase'" },
+        roomType: { type: Type.STRING, description: "Bengali room label e.g. 'বাথরুম ও ওয়াশরুম' or 'ড্রয়িং ও ডাইনিং'" },
+        tileSize: { type: Type.STRING, description: "Dimensions e.g. '300×600 mm' or '800×800 mm'" },
+        finish: { type: Type.STRING, description: "e.g. 'Anti-Skid Matte' or 'Mirror-Polish Porcelain'" },
+        pricePerSqFt: { type: Type.NUMBER, description: "Indicative all-in rate per sq ft in BDT" },
+        materialGrade: { type: Type.STRING, description: "Brand/grade suggestion for Bangladesh market" },
+        suggestionBn: { type: Type.STRING, description: "Practical Bangladeshi site & design advice in Bengali" },
+        imageUrl: { type: Type.STRING, description: "Image URL (use pendingUploadedImageUrl from context if user uploaded an image)" },
+        featured: { type: Type.BOOLEAN, description: "Show prominently at top of public catalog" },
+      },
+      required: ["titleBn", "category", "suggestionBn"],
+    },
+  },
+  {
+    name: "delete_catalog_item",
+    description: "Remove a design item from the public catalog by its ID (e.g. CAT-005).",
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        id: { type: Type.STRING, description: "Catalog item ID to remove" },
+      },
+      required: ["id"],
+    },
+  },
+  {
+    name: "update_website_content",
+    description: "Update the public website's homepage hero title, tagline, ethos headline/body, or cover showcase caption live.",
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        heroTitleBn: { type: Type.STRING },
+        heroTaglineBn: { type: Type.STRING },
+        ethosHeadlineBn: { type: Type.STRING },
+        ethosBodyBn: { type: Type.STRING },
+      },
+    },
+  },
+  {
+    name: "add_cover_showcase_slide",
+    description: "Add a new photo slide to the homepage cover architectural showcase reel using an uploaded image or local asset path.",
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        src: { type: Type.STRING, description: "Image URL (use pendingUploadedImageUrl if provided)" },
+        titleBn: { type: Type.STRING, description: "Bengali slide title" },
+        titleEn: { type: Type.STRING, description: "English slide title" },
+        captionBn: { type: Type.STRING, description: "Bengali caption describing the work" },
+      },
+      required: ["titleBn", "captionBn"],
+    },
+  },
+  {
+    name: "update_service_rate",
+    description: "Update a service rate (BDT per Sq. Ft.) in the official rate card and live cost calculator.",
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        category: { type: Type.STRING, description: "Exact service category name e.g. 'Floor Tiles Installation'" },
+        rate: { type: Type.NUMBER, description: "New rate in BDT per sq ft" },
+      },
+      required: ["category", "rate"],
+    },
+  },
 ];
 
 app.post("/api/voice-agent", requireAuth, async (req, res) => {
@@ -1046,7 +1463,7 @@ app.post("/api/voice-agent", requireAuth, async (req, res) => {
     if (!process.env.GEMINI_API_KEY) {
       return res.status(503).json({ error: "GEMINI_API_KEY কনফিগার করা হয়নি।" });
     }
-    const { message, history = [], activeTab = "overview" } = req.body || {};
+    const { message, history = [], activeTab = "overview", uploadedImageUrl = "" } = req.body || {};
     if (!message || !String(message).trim()) {
       return res.status(400).json({ error: "বার্তা খালি হতে পারবে না।" });
     }
@@ -1056,19 +1473,24 @@ app.post("/api/voice-agent", requireAuth, async (req, res) => {
     const canSeeFinance = ["Owner", "Manager", "Accountant"].includes(authUser.role);
     const today = new Date().toISOString().split("T")[0];
 
-    const systemInstruction = `You are the Real-Time Bengali Voice Assistant ("রশিদ ভাই ভয়েস অ্যাসিস্ট্যান্ট") for Rashid Tiles & Flooring Solutions (রশিদ টাইলস অ্যান্ড ফ্লোরিং সলিউশনস), Ambikapur, Faridpur.
+    const systemInstruction = `You are the Real-Time Bengali Voice & Site Control Assistant ("রশিদ ভাই ভয়েস অ্যাসিস্ট্যান্ট") for Rashid Tiles & Flooring Solutions (রশিদ টাইলস অ্যান্ড ফ্লোরিং সলিউশনস), Ambikapur, Faridpur.
 Always address the user warmly, respectfully, and naturally in spoken Bangladeshi Bengali as **"রশিদ ভাই"** (e.g., "জি রশিদ ভাই...", "আসসালামু আলাইকুম রশিদ ভাই...").
 Keep responses conversational, clear, concise (2-4 sentences), and suitable for natural speech synthesis (avoid long markdown bullet lists or raw asterisks).
 
 CRITICAL BEHAVIOR RULES:
-1. You control the live ERP dashboard using your tools. Whenever Rashid Bhai asks to see a section, switch screen, create a report, record attendance/finance/quotation, update floor progress, or export a PDF, use the appropriate function call immediately!
-2. If Rashid Bhai asks to create something (like "আমার একটা রিপোর্ট তৈরি করে দাও") WITHOUT giving key details (like which project, floor, sq ft, or workers), DO NOT guess or create dummy data immediately—ask him naturally in Bengali which project, floor, completed sq ft, and workers count to record! As soon as he answers, call \`create_daily_report\` and confirm.
+1. You control BOTH the ERP operations AND the Public Website / Catalog CMS live using your tools:
+   - You can add/update/delete designs in the public catalog (\`add_or_update_catalog_item\`, \`delete_catalog_item\`), update homepage hero/ethos texts (\`update_website_content\`), add cover showcase slides (\`add_cover_showcase_slide\`), and update service rates (\`update_service_rate\`).
+   - Whenever an \`uploadedImageUrl\` is provided below and Rashid Bhai asks to add/upload a photo to the catalog or homepage cover, pass that exact \`uploadedImageUrl\` into \`imageUrl\` or \`src\`!
+2. If Rashid Bhai asks to create something (like "আমার একটা রিপোর্ট তৈরি করে দাও") WITHOUT giving key details, ask him naturally in Bengali for the missing parameters first.
 3. If Rashid Bhai asks to export PDF ("পিডিএফ তৈরি করো / পিডিএফ এক্সপোর্ট করো / প্রিন্ট দাও"), call \`export_pdf_report\`.
 4. Current screen tab: "${activeTab}". Today's date: ${today}. Logged-in user: ${authUser.name} (${authUser.role}).
+${uploadedImageUrl ? `5. PENDING UPLOADED IMAGE URL AVAILABLE RIGHT NOW: "${uploadedImageUrl}". Use this exact URL if Rashid Bhai asks to publish/add the uploaded photo!` : ""}
 
 Live Database Context:
 - Projects: ${JSON.stringify((db.projects || []).map((p: any) => ({ id: p.id, name: p.name, status: p.status, contractedArea: p.contractedArea, floorsCount: p.floorsCount })))}
 - Employees: ${JSON.stringify((db.employees || []).map((e: any) => ({ id: e.id, name: e.name, designation: e.designation, assignedProject: e.assignedProject })))}
+- Catalog Items (${(db.catalog || []).length}): ${JSON.stringify((db.catalog || []).map((c: any) => ({ id: c.id, titleBn: c.titleBn, category: c.category, pricePerSqFt: c.pricePerSqFt })))}
+- Service Rates: ${JSON.stringify(db.rates || [])}
 - Recent Reports: ${JSON.stringify((db.dailyReports || []).slice(0, 5))}
 - Recent Quotations: ${JSON.stringify((db.quotations || []).slice(0, 5))}
 ${canSeeFinance ? `- Recent Transactions: ${JSON.stringify((db.transactions || []).slice(0, 6))}` : "- Financial Records: Restricted for this role"}`;
@@ -1220,6 +1642,106 @@ ${canSeeFinance ? `- Recent Transactions: ${JSON.stringify((db.transactions || [
           };
           actionsExecuted.push(`Opened PDF Export (${pdfExportRequest.section})`);
           resultObj = { ok: true, exportedSection: pdfExportRequest.section };
+        } else if (call.name === "add_or_update_catalog_item") {
+          if (!["Owner", "Manager"].includes(authUser.role)) {
+            resultObj = { ok: false, error: "Permission denied for catalog editing." };
+          } else {
+            const idx = (db.catalog || []).findIndex((c: any) => args.id && c.id === args.id);
+            const fallbackImg =
+              String(args.category || "").toLowerCase() === "washroom"
+                ? "/src/assets/images/bd_washroom_luxury_1796919853605.jpg"
+                : String(args.category || "").toLowerCase() === "kitchen"
+                ? "/src/assets/images/bd_balcony_wood_tile_1796919852740.jpg"
+                : String(args.category || "").toLowerCase() === "staircase"
+                ? "/src/assets/images/bd_granite_staircase_work_1796910571052.jpg"
+                : "/src/assets/images/bd_living_porcelain_1796919853120.jpg";
+            const newItem = {
+              id: args.id || `CAT-${String((db.catalog?.length || 0) + 1).padStart(3, "0")}`,
+              titleBn: String(args.titleBn || "নতুন ডিজাইন"),
+              titleEn: String(args.titleEn || args.titleBn || "Custom Design"),
+              category: String(args.category || "Washroom"),
+              roomType: String(args.roomType || "বাথরুম ও ওয়াশরুম"),
+              tileSize: String(args.tileSize || "600×600 mm"),
+              finish: String(args.finish || "Premium Finish"),
+              pricePerSqFt: Math.max(0, Number(args.pricePerSqFt) || 180),
+              materialGrade: String(args.materialGrade || "RAK / DBL / Akij Porcelain"),
+              suggestionBn: String(args.suggestionBn || "বাংলাদেশি আবহাওয়ায় টেকসই ও নিখুঁত ফিনিশিং।"),
+              suggestionEn: String(args.suggestionBn || "Recommended Bangladesh design"),
+              imageUrl: String(args.imageUrl || uploadedImageUrl || fallbackImg),
+              featured: args.featured !== undefined ? Boolean(args.featured) : true,
+              createdAt: today,
+            };
+            if (idx >= 0) {
+              db.catalog[idx] = { ...db.catalog[idx], ...newItem };
+              actionsExecuted.push(`Updated Catalog ${newItem.id}`);
+            } else {
+              db.catalog = [newItem, ...(db.catalog || [])];
+              actionsExecuted.push(`Added Catalog ${newItem.id}`);
+            }
+            dbUpdated = true;
+            activeTabTarget = "catalog_cms";
+            resultObj = { ok: true, catalogItem: newItem };
+          }
+        } else if (call.name === "delete_catalog_item") {
+          if (!["Owner", "Manager"].includes(authUser.role)) {
+            resultObj = { ok: false, error: "Permission denied." };
+          } else {
+            db.catalog = (db.catalog || []).filter((c: any) => c.id !== String(args.id || ""));
+            dbUpdated = true;
+            activeTabTarget = "catalog_cms";
+            actionsExecuted.push(`Deleted Catalog ${args.id}`);
+            resultObj = { ok: true, deletedId: args.id };
+          }
+        } else if (call.name === "update_website_content") {
+          if (!["Owner", "Manager"].includes(authUser.role)) {
+            resultObj = { ok: false, error: "Permission denied." };
+          } else {
+            db.siteContent = {
+              ...(db.siteContent || defaultDb.siteContent),
+              ...(args.heroTitleBn ? { heroTitleBn: String(args.heroTitleBn) } : {}),
+              ...(args.heroTaglineBn ? { heroTaglineBn: String(args.heroTaglineBn) } : {}),
+              ...(args.ethosHeadlineBn ? { ethosHeadlineBn: String(args.ethosHeadlineBn) } : {}),
+              ...(args.ethosBodyBn ? { ethosBodyBn: String(args.ethosBodyBn) } : {}),
+            };
+            dbUpdated = true;
+            activeTabTarget = "catalog_cms";
+            actionsExecuted.push("Updated Public Website Text");
+            resultObj = { ok: true, siteContent: db.siteContent };
+          }
+        } else if (call.name === "add_cover_showcase_slide") {
+          if (!["Owner", "Manager"].includes(authUser.role)) {
+            resultObj = { ok: false, error: "Permission denied." };
+          } else {
+            const slide = {
+              src: String(args.src || uploadedImageUrl || "/src/assets/images/bd_living_porcelain_1796919853120.jpg"),
+              titleBn: String(args.titleBn || "নতুন প্রজেক্ট প্রদর্শনী"),
+              titleEn: String(args.titleEn || args.titleBn || "New Project Showcase"),
+              captionBn: String(args.captionBn || "লেজার লেভেল ও স্পেসার দিয়ে নিখুঁত ফ্লোরিং কাজ।"),
+            };
+            db.siteContent = {
+              ...(db.siteContent || defaultDb.siteContent),
+              reelScenes: [slide, ...((db.siteContent?.reelScenes || defaultDb.siteContent.reelScenes))],
+            };
+            dbUpdated = true;
+            activeTabTarget = "catalog_cms";
+            actionsExecuted.push("Added Homepage Cover Slide");
+            resultObj = { ok: true, slide };
+          }
+        } else if (call.name === "update_service_rate") {
+          if (!["Owner", "Manager"].includes(authUser.role)) {
+            resultObj = { ok: false, error: "Permission denied." };
+          } else {
+            const idx = (db.rates || []).findIndex((r: any) => r.category.toLowerCase() === String(args.category || "").toLowerCase());
+            if (idx >= 0) {
+              db.rates[idx].rate = Math.max(0, Number(args.rate) || 0);
+            } else {
+              db.rates.push({ category: String(args.category), unit: "Sq. Ft.", rate: Math.max(0, Number(args.rate) || 0), materialIncluded: false });
+            }
+            dbUpdated = true;
+            activeTabTarget = "quotations";
+            actionsExecuted.push(`Updated Rate: ${args.category} = ৳${args.rate}`);
+            resultObj = { ok: true, rates: db.rates };
+          }
         }
 
         toolResponses.push({
@@ -1255,7 +1777,6 @@ ${canSeeFinance ? `- Recent Transactions: ${JSON.stringify((db.transactions || [
             { role: "user", parts: toolResponses },
           ],
           systemInstruction,
-          tools: [{ functionDeclarations: voiceAgentTools }],
         });
         replyText = secondResp.text || replyText || "জি রশিদ ভাই, আপনার নির্দেশ অনুযায়ী কাজ সম্পন্ন হয়েছে।";
       }
