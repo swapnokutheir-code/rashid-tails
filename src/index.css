@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+    background-color: #080C16;
+    color: #F5F0E9;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.font-mono-tabular {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Multi-layered Deep Navy + Subtle Wine Burgundy + Metallic Gold Canvas */
+.bg-multilayer-luxury {
+  background:
+    radial-gradient(ellipse 75% 55% at 15% 10%, rgba(16, 43, 78, 0.72), transparent 65%),
+    radial-gradient(ellipse 65% 50% at 88% 18%, rgba(82, 21, 38, 0.55), transparent 62%),
+    radial-gradient(ellipse 70% 55% at 50% 90%, rgba(16, 43, 78, 0.45), transparent 70%),
+    linear-gradient(160deg, #091120 0%, #150A14 52%, #0A1324 100%);
+}
+
+/* Multi-layered Card Surface */
+.surface-multilayer {
+  background: linear-gradient(145deg, rgba(16, 34, 62, 0.88) 0%, rgba(53, 13, 25, 0.45) 100%);
+  backdrop-filter: blur(10px);
+}
+
+/* Smooth Ken Burns motion for Cover Video Reel */
+@keyframes kenBurnsVideo {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.09) translate3d(-1.5%, -1%, 0);
+  }
+  100% {
+    transform: scale(1.02) translate3d(1%, 0.5%, 0);
+  }
+}
+
+@keyframes laserMeasure {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.55;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+@keyframes watermarkPulse {
+  0%, 100% {
+    opacity: 0.11;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.17;
+    transform: scale(1.035);
+  }
+}
+
+@keyframes watermarkFloat {
+  0%, 100% {
+    transform: translate3d(0, -10px, 0) rotate(-0.5deg);
+  }
+  50% {
+    transform: translate3d(0, 10px, 0) rotate(0.5deg);
+  }
+}
+
+.animate-ken-burns-video {
+  animation: kenBurnsVideo 14s ease-in-out infinite alternate;
+}
+
+.animate-laser-measure {
+  animation: laserMeasure 6s linear infinite;
+}
+
+.animate-watermark-pulse {
+  animation: watermarkPulse 8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-watermark-float {
+  animation: watermarkFloat 12s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ken-burns-video,
+  .animate-laser-measure,
+  .animate-watermark-pulse,
+  .animate-watermark-float {
+    animation: none;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only-sheet {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}
